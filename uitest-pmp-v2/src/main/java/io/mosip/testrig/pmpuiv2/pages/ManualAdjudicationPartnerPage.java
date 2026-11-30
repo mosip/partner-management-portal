@@ -328,6 +328,7 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 
 	public void selectPolicyGroupDropdown(String value) {
 		ensurePolicyGroupDropdownOpen();
+		waitForPolicyGroupFirstPage();
 		clearTextBox(policyGroupDropdownSearchInput);
 		enter(policyGroupDropdownSearchInput, value);
 		By policyGroupOption = By.xpath("//span[normalize-space()=" + xpathLiteral(value) + "]");

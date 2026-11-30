@@ -397,7 +397,7 @@ public class AbisPartnerTest extends BaseClass {
         page.clickOnPartnerTypeDropdown();
         page.clickOnAbisPartnerOption();
 
-        page.openPolicyGroupDropdown();
+        page.enterInvalidPolicyGroup(GlobalConstants.DEFAULT_POLICYGROUP);
         Assert.assertTrue(page.isPolicyGroupOptionVisible(GlobalConstants.DEFAULT_POLICYGROUP),
                 GlobalConstants.isActivePolicyGroupInDropdown);
 

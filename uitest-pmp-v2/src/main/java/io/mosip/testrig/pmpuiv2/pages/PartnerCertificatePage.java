@@ -644,6 +644,16 @@ public class PartnerCertificatePage extends BasePage {
 		clickOnElement(GoBackButton);
 	}
 
+	public boolean submitTrustCertificateAcceptingExisting() {
+		clickonSubmitButtonForAdmin();
+		try {
+			continueAfterTrustCertificateSubmitAllowingExisting();
+			return true;
+		} catch (IllegalStateException notAccepted) {
+			return false;
+		}
+	}
+
 	public void continueAfterTrustCertificateSubmitAllowingExisting() {
 		By success = By.id("confirmation_go_back_btn");
 		By error = By.id("error_close_btn");

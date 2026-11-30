@@ -385,6 +385,30 @@ public class BasePage {
 		}
 	}
 
+	// The policy group dropdown fetches its first (unfiltered) page when it opens. Typing a search before that
+	// response lands lets the late page overwrite the filtered list, so wait for it first.
+	protected void waitForPolicyGroupFirstPage() {
+		try {
+			new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> !d.findElements(By.cssSelector(
+					"#policy_group_selector_dropdown_listbox button[id^='policy_group_selector_option_button_']"))
+					.isEmpty());
+			Thread.sleep(700);
+		} catch (TimeoutException e) {
+			LogUtil.step("Policy group first page did not load within 15s. Continuing with the search.");
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
+	// The portal can sit on its "Loading" spinner when a list call is slow. A user would reload the page,
+	// so do the same once before the test waits on the real element.
+	protected void refreshOnceIfNotDisplayed(By locator, Duration timeout) {
+		if (!isElementDisplayedQuick(locator, timeout)) {
+			LogUtil.step("Page still loading after " + timeout.getSeconds() + "s. Refreshing once: " + locator);
+			driver.navigate().refresh();
+		}
+	}
+
 	protected boolean isElementDisplayedQuick(By locator, Duration timeout) {
 		LogUtil.verify("Checking is element is displayed: ", locator);
 		try {

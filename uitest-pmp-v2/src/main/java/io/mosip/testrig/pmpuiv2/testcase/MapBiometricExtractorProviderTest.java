@@ -211,13 +211,12 @@ public class MapBiometricExtractorProviderTest extends BaseClass {
 			mapBioPage.clickOnBlockerProceedButton();
 		}
 
-		assertTrue(partnerPolicyMappingPage.isStatusDisplayedForPolicyName(policyName,
-				GlobalConstants.PENDING_FOR_APPROVAL),
-				GlobalConstants.isMapBiometricCancelReturnsToList);
-
 		partnerPolicyMappingPage.clickOnFilterButton();
 		partnerPolicyMappingPage.enterPendingPolicyNameInFilter(policyName);
 		partnerPolicyMappingPage.clickOnApplyFilterButton();
+		assertTrue(partnerPolicyMappingPage.isStatusDisplayedForPolicyName(policyName,
+				GlobalConstants.PENDING_FOR_APPROVAL),
+				GlobalConstants.isMapBiometricCancelReturnsToList);
 		partnerPolicyMappingPage.clickOnPartnerPolicyLinkingActionButton(policyName);
 		assertTrue(mapBioPage.isMapBiometricActionDisplayedInPolicyRequestsList(),
 				GlobalConstants.isMapBiometricActionDisplayedAfterCancel);

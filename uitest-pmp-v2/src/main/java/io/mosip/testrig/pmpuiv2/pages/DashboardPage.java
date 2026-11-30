@@ -3,9 +3,11 @@ package io.mosip.testrig.pmpuiv2.pages;
 import java.time.Duration;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
@@ -201,8 +203,20 @@ public class DashboardPage extends BasePage {
 	public void selectPolicyGroupDropdown(String policyGroupValue) {
 		By selectPolicyGroupDropdown = By.id("policy_group_selector_dropdown_button");
 		click(selectPolicyGroupDropdown);
-		enter(SearchBox, policyGroupValue);
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + policyGroupValue + "']");
+		waitForPolicyGroupFirstPage();
+		WebElement search = new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.visibilityOfElementLocated(By.id("policy_group_selector_search_input")));
+		((JavascriptExecutor) driver).executeScript(
+				"const input = arguments[0]; const next = arguments[1];"
+						+ "const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;"
+						+ "setter.call(input, next);"
+						+ "input.dispatchEvent(new Event('input', { bubbles: true }));",
+				search, policyGroupValue);
+		By policyGroupOption = By.xpath(
+				"//*[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
+						+ xpathLiteral(policyGroupValue) + "]");
+		new WebDriverWait(driver, Duration.ofSeconds(20))
+				.until(ExpectedConditions.elementToBeClickable(policyGroupOption));
 		click(policyGroupOption);
 	}
 
@@ -403,6 +417,7 @@ public class DashboardPage extends BasePage {
 
 	public void clickOnCertificateTrustStore() {
 		clickOnElement(certificateTrustStore);
+		refreshOnceIfNotDisplayed(By.id("root_upload_trust_certificate_btn"), Duration.ofSeconds(20));
 	}
 
 	public boolean isAuthenticationServiceInfoTextDisplayed() {
@@ -507,6 +522,7 @@ public class DashboardPage extends BasePage {
 	}
 
 	public void clickOnPartners() {
+		refreshOnceIfNotDisplayed(By.id("dashboard_partner_card_header"), Duration.ofSeconds(20));
 		clickOnElement(partners);
 	}
 

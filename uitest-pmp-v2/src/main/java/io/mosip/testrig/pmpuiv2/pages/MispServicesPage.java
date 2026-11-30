@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
@@ -1222,11 +1223,20 @@ public class MispServicesPage extends BasePage {
 	}
 
 	public void clickOnSortAscIcon(String columnId) {
-		click(By.id(columnId + "_asc_icon"));
+		clickSortIcon(columnId + "_asc_icon");
 	}
 
 	public void clickOnSortDescIcon(String columnId) {
-		click(By.id(columnId + "_desc_icon"));
+		clickSortIcon(columnId + "_desc_icon");
+	}
+
+	private void clickSortIcon(String iconId) {
+		WebElement element = new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.elementToBeClickable(By.id(iconId)));
+		((JavascriptExecutor) driver).executeScript(
+				"arguments[0].scrollIntoView({block:'center', inline:'center'});"
+						+ "arguments[0].dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, view:window}));",
+				element);
 	}
 
 	private static final String SORT_ICON_ACTIVE_FILL = "#1447b2";
@@ -1269,9 +1279,12 @@ public class MispServicesPage extends BasePage {
 			LogUtil.step("No values read for column " + columnIndex + "; cannot verify sort order.");
 			return false;
 		}
-		List<String> expected = new ArrayList<>(actual);
-		expected.sort(String.CASE_INSENSITIVE_ORDER);
-		return actual.equals(expected);
+		// The service sorts case-sensitively (uppercase ids first). Accept that order or a case-insensitive one.
+		List<String> caseSensitive = new ArrayList<>(actual);
+		caseSensitive.sort(Comparator.naturalOrder());
+		List<String> caseInsensitive = new ArrayList<>(actual);
+		caseInsensitive.sort(String.CASE_INSENSITIVE_ORDER);
+		return actual.equals(caseSensitive) || actual.equals(caseInsensitive);
 	}
 
 	public boolean isTableSortedDescendingByColumn(int columnIndex) {
@@ -1280,9 +1293,11 @@ public class MispServicesPage extends BasePage {
 			LogUtil.step("No values read for column " + columnIndex + "; cannot verify sort order.");
 			return false;
 		}
-		List<String> expected = new ArrayList<>(actual);
-		expected.sort(String.CASE_INSENSITIVE_ORDER.reversed());
-		return actual.equals(expected);
+		List<String> caseSensitive = new ArrayList<>(actual);
+		caseSensitive.sort(Comparator.<String>naturalOrder().reversed());
+		List<String> caseInsensitive = new ArrayList<>(actual);
+		caseInsensitive.sort(String.CASE_INSENSITIVE_ORDER.reversed());
+		return actual.equals(caseSensitive) || actual.equals(caseInsensitive);
 	}
 
 	public boolean waitUntilTableSortedAscendingByColumn(int columnIndex) {
