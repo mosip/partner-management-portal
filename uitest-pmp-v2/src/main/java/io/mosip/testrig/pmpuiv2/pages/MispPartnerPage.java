@@ -373,10 +373,14 @@ public class MispPartnerPage extends BasePage {
 		}
 	}
 
-	public void enterInvalidPolicyGroup(String value) {
+	public void searchPolicyGroup(String value) {
 		ensurePolicyGroupDropdownOpen();
 		clearTextBox(policyGroupDropdownSearchInput);
 		enter(policyGroupDropdownSearchInput, value);
+	}
+
+	public void enterInvalidPolicyGroup(String value) {
+		searchPolicyGroup(value);
 	}
 
 	private void ensurePolicyGroupDropdownOpen() {

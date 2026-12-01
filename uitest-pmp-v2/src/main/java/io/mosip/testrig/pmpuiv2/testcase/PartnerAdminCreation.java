@@ -31,47 +31,10 @@ public class PartnerAdminCreation extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		loginPage = new LoginPage(driver);
 
-		if (driver.findElements(By.cssSelector("#kc-registration a")).isEmpty()) {
-			LogUtil.step("Keycloak registration link was not shown. Partner admin registration was skipped.");
+		if (isRegistrationLinkDisplayed()) {
+			registerPartnerAdmin();
 		} else {
-			registerPage = loginPage.clickRegisterButton();
-			assertTrue(loginPage.isLoginPageDisplayed(), GlobalConstants.isLoginPageDisplayed);
-
-			registerPage.enterFirstName("pmpui-v2");
-			assertTrue(registerPage.isLastNameTextBoxDisplayed(), GlobalConstants.isLastNameTextBoxDisplayed);
-			registerPage.enterLastName("pmpui-v2");
-
-			assertTrue(registerPage.isOrganizationNameDisplayed(), GlobalConstants.isOrganizationNameDisplayed);
-			registerPage.enterOrganizationName("AABBCC");
-
-			assertTrue(registerPage.isPartnerTypeDropdownDisplayed(), GlobalConstants.isPartnerTypeDropdownDisplayed);
-			registerPage.selectDeviceProviderInPartnerTypeDropdown();
-
-			assertTrue(registerPage.isAddressTextBoxDisplayed(), GlobalConstants.isAddressTextBoxDisplayed);
-			registerPage.enterAddress("0" + data);
-
-			assertTrue(registerPage.isEmailTextBoxDisplayed(), GlobalConstants.isEmailTextBoxDisplayed);
-			registerPage.enterEmail("0" + data + "admin" + "@gmail.com");
-
-			assertTrue(registerPage.isPhoneNumberTextboxDisplayed(), GlobalConstants.isPhoneNumberTextboxDisplayed);
-			registerPage.enterPhone("9876556789");
-
-			assertTrue(registerPage.isNotificationLanguageDropdownDisplayed(),
-					GlobalConstants.isNotificationLanguageDropdownDisplayed);
-			registerPage.selectNotificationLanguageDropdown();
-
-			assertTrue(registerPage.isUsernameTextBoxDisplayed(), GlobalConstants.isUsernameTextBoxDisplayed);
-			registerPage.enterUsername("pmpui-v2");
-
-			assertTrue(registerPage.isPasswordTextBoxDisplayed(), GlobalConstants.isPasswordTextBoxDisplayed);
-			registerPage.enterPassword("mosip123");
-
-			assertTrue(registerPage.isPasswordConfirmTextBoxDisplayed(),
-					GlobalConstants.isPasswordConfirmTextBoxDisplayed);
-			registerPage.enterPasswordConfirm("mosip123");
-
-			assertTrue(registerPage.isSubmitButtonDisplayed(), GlobalConstants.isSubmitButtonDisplayed);
-			dashboardPage = registerPage.clickSubmitButton();
+			LogUtil.step("Keycloak registration link was not shown. Partner admin registration was skipped.");
 		}
 
 		KeycloakUserManager.assignRole("pmpui-v2", "PARTNER_ADMIN");
@@ -136,6 +99,50 @@ public class PartnerAdminCreation extends BaseClass {
 				GlobalConstants.isPolicyGroupSuccessMessageDisplayed);
 		policygroupPage.clickOnSuccessHomeButton();
 
+	}
+
+	private boolean isRegistrationLinkDisplayed() {
+		return !driver.findElements(By.cssSelector("#kc-registration a")).isEmpty();
+	}
+
+	private void registerPartnerAdmin() {
+		registerPage = loginPage.clickRegisterButton();
+		assertTrue(loginPage.isLoginPageDisplayed(), GlobalConstants.isLoginPageDisplayed);
+
+		registerPage.enterFirstName("pmpui-v2");
+		assertTrue(registerPage.isLastNameTextBoxDisplayed(), GlobalConstants.isLastNameTextBoxDisplayed);
+		registerPage.enterLastName("pmpui-v2");
+
+		assertTrue(registerPage.isOrganizationNameDisplayed(), GlobalConstants.isOrganizationNameDisplayed);
+		registerPage.enterOrganizationName("AABBCC");
+
+		assertTrue(registerPage.isPartnerTypeDropdownDisplayed(), GlobalConstants.isPartnerTypeDropdownDisplayed);
+		registerPage.selectDeviceProviderInPartnerTypeDropdown();
+
+		assertTrue(registerPage.isAddressTextBoxDisplayed(), GlobalConstants.isAddressTextBoxDisplayed);
+		registerPage.enterAddress("0" + data);
+
+		assertTrue(registerPage.isEmailTextBoxDisplayed(), GlobalConstants.isEmailTextBoxDisplayed);
+		registerPage.enterEmail("0" + data + "admin" + "@gmail.com");
+
+		assertTrue(registerPage.isPhoneNumberTextboxDisplayed(), GlobalConstants.isPhoneNumberTextboxDisplayed);
+		registerPage.enterPhone("9876556789");
+
+		assertTrue(registerPage.isNotificationLanguageDropdownDisplayed(),
+				GlobalConstants.isNotificationLanguageDropdownDisplayed);
+		registerPage.selectNotificationLanguageDropdown();
+
+		assertTrue(registerPage.isUsernameTextBoxDisplayed(), GlobalConstants.isUsernameTextBoxDisplayed);
+		registerPage.enterUsername("pmpui-v2");
+
+		assertTrue(registerPage.isPasswordTextBoxDisplayed(), GlobalConstants.isPasswordTextBoxDisplayed);
+		registerPage.enterPassword("mosip123");
+
+		assertTrue(registerPage.isPasswordConfirmTextBoxDisplayed(), GlobalConstants.isPasswordConfirmTextBoxDisplayed);
+		registerPage.enterPasswordConfirm("mosip123");
+
+		assertTrue(registerPage.isSubmitButtonDisplayed(), GlobalConstants.isSubmitButtonDisplayed);
+		dashboardPage = registerPage.clickSubmitButton();
 	}
 
 	private void handleTermsAndCondition() {

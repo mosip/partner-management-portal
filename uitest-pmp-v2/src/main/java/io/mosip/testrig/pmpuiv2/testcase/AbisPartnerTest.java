@@ -397,17 +397,17 @@ public class AbisPartnerTest extends BaseClass {
         page.clickOnPartnerTypeDropdown();
         page.clickOnAbisPartnerOption();
 
-        page.enterInvalidPolicyGroup(GlobalConstants.DEFAULT_POLICYGROUP);
+        page.searchPolicyGroup(GlobalConstants.DEFAULT_POLICYGROUP);
         Assert.assertTrue(page.isPolicyGroupOptionVisible(GlobalConstants.DEFAULT_POLICYGROUP),
                 GlobalConstants.isActivePolicyGroupInDropdown);
 
-        page.enterInvalidPolicyGroup(GlobalConstants.DEACTIVATE_POLICYGROUP);
+        page.searchPolicyGroup(GlobalConstants.DEACTIVATE_POLICYGROUP);
         Assert.assertFalse(page.isPolicyGroupOptionVisible(GlobalConstants.DEACTIVATE_POLICYGROUP),
                 GlobalConstants.isDeactivatedPolicyGroupNotInDropdown);
 
         page.openPolicyGroupDropdown();
         Assert.assertTrue(page.isPolicyGroupSearchBarDisplayed(), GlobalConstants.isPolicyGroupSearchBarVisible);
-        page.enterInvalidPolicyGroup(GlobalConstants.DEFAULT_POLICYGROUP);
+        page.searchPolicyGroup(GlobalConstants.DEFAULT_POLICYGROUP);
         Assert.assertTrue(page.isPolicyGroupOptionVisible(GlobalConstants.DEFAULT_POLICYGROUP),
                 GlobalConstants.isPolicyGroupSearchFiltersResults);
 
