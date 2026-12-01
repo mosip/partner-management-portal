@@ -213,7 +213,7 @@ public class DashboardPage extends BasePage {
 						+ "input.dispatchEvent(new Event('input', { bubbles: true }));",
 				search, policyGroupValue);
 		By policyGroupOption = By.xpath(
-				"//*[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
+				"//ul[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
 						+ xpathLiteral(policyGroupValue) + "]");
 		new WebDriverWait(driver, Duration.ofSeconds(20))
 				.until(ExpectedConditions.elementToBeClickable(policyGroupOption));

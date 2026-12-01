@@ -321,10 +321,10 @@ public class MispPartnerPage extends BasePage {
 	public void selectPolicyGroupDropdown(String value) {
 		ensurePolicyGroupDropdownOpen();
 		waitForPolicyGroupFirstPage();
-		WebElement search = driver.findElement(By.xpath("(//*[@id='policy_group_selector_search_input'])[1]"));
+		WebElement search = driver.findElement(By.xpath("(//input[@id='policy_group_selector_search_input'])[1]"));
 		setReactInputValue(search, value);
 		By policyGroupOption = By.xpath(
-				"//*[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
+				"//ul[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
 						+ xpathLiteral(value) + "]");
 		try {
 			new WebDriverWait(driver, Duration.ofSeconds(12))
@@ -362,12 +362,14 @@ public class MispPartnerPage extends BasePage {
 				return;
 			}
 			previousCount = options.size();
+			int countBeforeScroll = options.size();
 			WebElement list = driver.findElement(By.id("policy_group_selector_dropdown_listbox"));
 			((JavascriptExecutor) driver).executeScript("arguments[0].scrollTop = arguments[0].scrollHeight;", list);
 			try {
-				Thread.sleep(1000);
-			} catch (InterruptedException interrupted) {
-				Thread.currentThread().interrupt();
+				new WebDriverWait(driver, Duration.ofSeconds(5)).until(d -> d.findElements(By.cssSelector(
+						"#policy_group_selector_dropdown_listbox button[id^='policy_group_selector_option_button_']"))
+						.size() > countBeforeScroll || !d.findElements(policyGroupOption).isEmpty());
+			} catch (TimeoutException noMoreOptions) {
 				return;
 			}
 		}

@@ -386,17 +386,15 @@ public class BasePage {
 	}
 
 	// The policy group dropdown fetches its first (unfiltered) page when it opens. Typing a search before that
-	// response lands lets the late page overwrite the filtered list, so wait for it first.
+	// response lands lets the late page overwrite the filtered list, so wait until the options are shown and the
+	// dropdown's own "loading more" marker is gone.
 	protected void waitForPolicyGroupFirstPage() {
 		try {
 			new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> !d.findElements(By.cssSelector(
 					"#policy_group_selector_dropdown_listbox button[id^='policy_group_selector_option_button_']"))
-					.isEmpty());
-			Thread.sleep(700);
+					.isEmpty() && d.findElements(By.id("policy_group_selector_loading_more")).isEmpty());
 		} catch (TimeoutException e) {
 			LogUtil.step("Policy group first page did not load within 15s. Continuing with the search.");
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
 		}
 	}
 

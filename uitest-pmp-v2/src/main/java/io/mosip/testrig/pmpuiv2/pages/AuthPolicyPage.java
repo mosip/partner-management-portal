@@ -659,13 +659,8 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public void openPolicyGroupDropdown() {
-		// The selector arms a 500 ms debounce when it mounts. Open it after that has fired, as a user would.
-		try {
-			Thread.sleep(1200);
-		} catch (InterruptedException interrupted) {
-			Thread.currentThread().interrupt();
-		}
-		WebElement button = driver.findElement(By.id("policy_group_selector_dropdown_button"));
+		WebElement button = new WebDriverWait(driver, Duration.ofSeconds(20))
+				.until(ExpectedConditions.elementToBeClickable(By.id("policy_group_selector_dropdown_button")));
 		if (!"true".equals(button.getAttribute("aria-expanded"))) {
 			clickOnElement(button);
 		}
@@ -682,11 +677,6 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public int scrollPolicyGroupList(int currentCount) {
-		try {
-			Thread.sleep(700);
-		} catch (InterruptedException interrupted) {
-			Thread.currentThread().interrupt();
-		}
 		int settled = policyGroupOptionButtons().size();
 		if (settled > currentCount) {
 			return settled;
@@ -723,7 +713,7 @@ public class AuthPolicyPage extends BasePage {
 
 	private By policyGroupOptionName(String value) {
 		return By.xpath(
-				"//*[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
+				"//ul[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
 						+ xpathLiteral(value) + "]");
 	}
 
