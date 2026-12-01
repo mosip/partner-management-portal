@@ -5,3 +5,9 @@ modules:
       registry: docker.io
       repository: mosipid/uitest-pmp-v2
       tag: 1.3.0
+
+uitestrig:
+  configmaps:
+    uitestrig:
+      pmpUiv2Url: 'https://pmp.sandbox.xyz.net'
+
