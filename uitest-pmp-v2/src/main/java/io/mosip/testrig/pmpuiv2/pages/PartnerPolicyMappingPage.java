@@ -452,6 +452,14 @@ public class PartnerPolicyMappingPage extends BasePage {
 		return isElementDisplayed(partnerPolicyLinkingTitle);
 	}
 
+	public boolean isPartnerPolicyLinkingListOpen() {
+		if (!isElementDisplayedQuick(partnerPolicyLinkingTitle, ABSENCE_CHECK_TIMEOUT)) {
+			return false;
+		}
+		String title = getTextFromLocator(partnerPolicyLinkingTitle);
+		return GlobalConstants.PARTNER_POLICY_LINKING_TITLE.equals(title == null ? "" : title.trim());
+	}
+
 	public String waitUntilPageTitle(String expectedTitle) {
 		return new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
 			String title = getTextFromLocator(partnerPolicyLinkingTitle);

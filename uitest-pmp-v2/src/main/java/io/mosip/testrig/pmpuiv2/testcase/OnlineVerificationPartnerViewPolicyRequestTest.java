@@ -225,12 +225,8 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 	}
 
 	private PartnerPolicyMappingPage openPolicyRequestList() {
-		DashboardPage dashboardPage = new DashboardPage(driver);
+		new DashboardPage(driver).clickOnPartnerPolicyMappingTab();
 		PartnerPolicyMappingPage listPage = new PartnerPolicyMappingPage(driver);
-		if (!dashboardPage.isPartnerPolicyMappingTabDisplayed()) {
-			listPage.clickOnHomeButton();
-		}
-		dashboardPage.clickOnPartnerPolicyMappingTab();
 		listPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE);
 		return listPage;
 	}
@@ -300,15 +296,13 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 	}
 
 	private void requestPolicy(String policyName) {
-		DashboardPage dashboardPage = new DashboardPage(driver);
 		PartnerPolicyMappingPage policyMappingPage = new PartnerPolicyMappingPage(driver);
-		// Setup creates several requests in one method; after Cancel/Go Back we are already
-		// on the list, so go Home before using the dashboard Partner-Policy Linking card.
-		if (!dashboardPage.isPartnerPolicyMappingTabDisplayed()) {
-			policyMappingPage.clickOnHomeButton();
+		// Setup creates several requests in one method; after Cancel/Go Back the list is
+		// already open, so skip the dashboard card click in that case.
+		if (!policyMappingPage.isPartnerPolicyLinkingListOpen()) {
+			new DashboardPage(driver).clickOnPartnerPolicyMappingTab();
+			policyMappingPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE);
 		}
-		dashboardPage.clickOnPartnerPolicyMappingTab();
-		policyMappingPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE);
 		policyMappingPage.clickOnRequestPolicyButton();
 		policyMappingPage.selectPartnerType(GlobalConstants.ONLINE_VERIFICATION_PARTNER);
 		policyMappingPage.selectPartnerIdDropdown(GlobalConstants.VIEW_POLICY_REQUEST_PARTNER_ID);
