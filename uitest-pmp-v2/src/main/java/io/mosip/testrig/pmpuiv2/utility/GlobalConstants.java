@@ -1568,9 +1568,6 @@ public class GlobalConstants {
 	public static final String EMAIL_MANDATORY_FOR_ONLINE_VERIFICATION_PARTNER = "Email is mandatory";
 	public static final String USERNAME_MANDATORY_FOR_ONLINE_VERIFICATION_PARTNER = "Username is mandatory";
 	public static final String NOTIFICATION_LANGUAGE_MANDATORY_FOR_ONLINE_VERIFICATION_PARTNER = "Notification Language is mandatory";
-	public static final String ONLINE_VERIFICATION_PARTNER_ADDRESS = "ovpaddress";
-	public static final String ONLINE_VERIFICATION_PARTNER_CONTACT_NUMBER = "9898989898";
-	public static final String ONLINE_VERIFICATION_PARTNER_NOTIFICATION_LANGUAGE = "English";
 	public static final String AUTHENTICATION_PARTNER_ADDRESS = "authaddress";
 	public static final String AUTHENTICATION_PARTNER_CONTACT_NUMBER = "9797979797";
 	public static final String MAP_BIOMETRIC_EXTRACTOR_PARTNER_ID = "pmpui-ovpmap";
