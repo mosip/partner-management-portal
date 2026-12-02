@@ -1344,6 +1344,9 @@ public class PartnerPolicyMappingPage extends BasePage {
 	}
 
 	public String getPartnerIdFilterValue() {
+		if (!isElementDisplayedQuick(partnerIdFilter, ABSENCE_CHECK_TIMEOUT)) {
+			clickOnFilterButton();
+		}
 		return partnerIdFilter.getAttribute("value") == null ? "" : partnerIdFilter.getAttribute("value").trim();
 	}
 
