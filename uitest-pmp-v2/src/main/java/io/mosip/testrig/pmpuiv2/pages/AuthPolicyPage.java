@@ -665,8 +665,6 @@ public class AuthPolicyPage extends BasePage {
 			clickOnElement(button);
 		}
 		waitForPolicyGroupOptionsPresent();
-		// Mount debounce can leave fetchData true after the first page lands, which keeps the
-		// "loading more" marker up and blocks page 2. Reopen once so the next fetch clears it.
 		if (!driver.findElements(By.id("policy_group_selector_loading_more")).isEmpty()) {
 			reopenPolicyGroupDropdownToClearFetch();
 		}

@@ -385,9 +385,6 @@ public class BasePage {
 		}
 	}
 
-	// The policy group dropdown fetches its first (unfiltered) page when it opens. Typing a search before that
-	// response lands lets the late page overwrite the filtered list, so wait until the options are shown and the
-	// dropdown's own "loading more" marker is gone.
 	protected void waitForPolicyGroupFirstPage() {
 		try {
 			new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> !d.findElements(By.cssSelector(
@@ -398,8 +395,6 @@ public class BasePage {
 		}
 	}
 
-	// The portal can sit on its "Loading" spinner when a list call is slow. A user would reload the page,
-	// so do the same once before the test waits on the real element.
 	protected void refreshOnceIfNotDisplayed(By locator, Duration timeout) {
 		if (!isElementDisplayedQuick(locator, timeout)) {
 			LogUtil.step("Page still loading after " + timeout.getSeconds() + "s. Refreshing once: " + locator);
