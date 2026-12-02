@@ -225,9 +225,12 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 	}
 
 	private PartnerPolicyMappingPage openPolicyRequestList() {
-		new DashboardPage(driver).clickOnPartnerPolicyMappingTab();
 		PartnerPolicyMappingPage listPage = new PartnerPolicyMappingPage(driver);
-		listPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE);
+		// Approve/Reject leaves the list open in the same test method.
+		if (!listPage.isPartnerPolicyLinkingListOpen()) {
+			new DashboardPage(driver).clickOnPartnerPolicyMappingTab();
+			listPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE);
+		}
 		return listPage;
 	}
 
