@@ -239,6 +239,9 @@ public class OnlineVerificationPartnerTest extends BaseClass {
                 mispPartnerPage.clickOnCreatePartnerClearButton();
             }
             mispPartnerPage.clickOnListOfPartnerButton();
+            if (!driver.findElements(By.id("block_messsage_proceed")).isEmpty()) {
+                mispPartnerPage.clickOnCancelConfirmationPopupProceedButton();
+            }
             mispPartnerPage.clickOnCreatePartnerButton();
             return mispPartnerPage;
         }

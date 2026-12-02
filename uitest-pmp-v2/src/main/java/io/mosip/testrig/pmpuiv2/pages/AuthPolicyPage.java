@@ -9,6 +9,7 @@ import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
@@ -521,6 +522,7 @@ public class AuthPolicyPage extends BasePage {
 	public void selectPolicyGroupDropdown(String value) {
 
 		clickOnElement(policyGroupDropdown);
+		waitForPolicyGroupFirstPage();
 		clearTextBox(policyGroupDropdownSearchInput);
 		enter(policyGroupDropdownSearchInput, value);
 
@@ -656,8 +658,108 @@ public class AuthPolicyPage extends BasePage {
 		clickOnElement(policyGroupDropdown);
 	}
 
+	public void openPolicyGroupDropdown() {
+		WebElement button = new WebDriverWait(driver, Duration.ofSeconds(20))
+				.until(ExpectedConditions.elementToBeClickable(By.id("policy_group_selector_dropdown_button")));
+		if (!"true".equals(button.getAttribute("aria-expanded"))) {
+			clickOnElement(button);
+		}
+		waitForPolicyGroupOptionsPresent();
+		if (!driver.findElements(By.id("policy_group_selector_loading_more")).isEmpty()) {
+			reopenPolicyGroupDropdownToClearFetch();
+		}
+		waitForPolicyGroupFirstPage();
+	}
+
 	public boolean isPolicyGroupDropdownSearchInputDisplayed() {
 		return isElementDisplayed(policyGroupDropdownSearchInput);
+	}
+
+	public int waitForPolicyGroupOptionCount(int expectedCount) {
+		new WebDriverWait(driver, Duration.ofSeconds(20)).until(d -> policyGroupOptionButtons().size() >= expectedCount
+				&& d.findElements(By.id("policy_group_selector_loading_more")).isEmpty());
+		return policyGroupOptionButtons().size();
+	}
+
+	public int scrollPolicyGroupList(int currentCount) {
+		waitForPolicyGroupFirstPage();
+		if (!driver.findElements(By.id("policy_group_selector_loading_more")).isEmpty()) {
+			reopenPolicyGroupDropdownToClearFetch();
+			waitForPolicyGroupFirstPage();
+		}
+		int settled = policyGroupOptionButtons().size();
+		if (settled > currentCount) {
+			return settled;
+		}
+		int baseline = Math.max(settled, currentCount);
+		new WebDriverWait(driver, Duration.ofSeconds(20)).until(d -> {
+			if (!d.findElements(By.id("policy_group_selector_loading_more")).isEmpty()) {
+				return false;
+			}
+			java.util.List<WebElement> lists = d.findElements(By.id("policy_group_selector_dropdown_listbox"));
+			if (!lists.isEmpty()) {
+				((JavascriptExecutor) d).executeScript(
+						"const list = arguments[0];"
+								+ "const buttons = list.querySelectorAll(\"button[id^='policy_group_selector_option_button_']\");"
+								+ "if (buttons.length) { buttons[buttons.length - 1].scrollIntoView({block:'end'}); }"
+								+ "list.scrollTop = list.scrollHeight;"
+								+ "list.dispatchEvent(new Event('scroll'));",
+						lists.get(0));
+			}
+			return policyGroupOptionButtons().size() > baseline;
+		});
+		return policyGroupOptionButtons().size();
+	}
+
+	private void waitForPolicyGroupOptionsPresent() {
+		new WebDriverWait(driver, Duration.ofSeconds(20)).until(d -> !d.findElements(By.cssSelector(
+				"#policy_group_selector_dropdown_listbox button[id^='policy_group_selector_option_button_']"))
+				.isEmpty());
+	}
+
+	private void reopenPolicyGroupDropdownToClearFetch() {
+		By buttonId = By.id("policy_group_selector_dropdown_button");
+		WebElement button = new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.elementToBeClickable(buttonId));
+		if ("true".equals(button.getAttribute("aria-expanded"))) {
+			clickOnElement(button);
+			new WebDriverWait(driver, Duration.ofSeconds(10))
+					.until(d -> !"true".equals(d.findElement(buttonId).getAttribute("aria-expanded")));
+		}
+		button = new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.elementToBeClickable(buttonId));
+		clickOnElement(button);
+		new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(d -> "true".equals(d.findElement(buttonId).getAttribute("aria-expanded")));
+		waitForPolicyGroupOptionsPresent();
+	}
+
+	public int searchOpenPolicyGroupDropdown(String value) {
+		clearTextBox(policyGroupDropdownSearchInput);
+		enter(policyGroupDropdownSearchInput, value);
+		By optionName = policyGroupOptionName(value);
+		new WebDriverWait(driver, Duration.ofSeconds(20)).until(d -> policyGroupOptionButtons().size() == 1
+				&& !d.findElements(optionName).isEmpty());
+		return policyGroupOptionButtons().size();
+	}
+
+	public void clickPolicyGroupOption(String value) {
+		waitScrollAndClick(policyGroupOptionName(value));
+	}
+
+	private By policyGroupOptionName(String value) {
+		return By.xpath(
+				"//ul[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
+						+ xpathLiteral(value) + "]");
+	}
+
+	public String getSelectedPolicyGroupText() {
+		return driver.findElement(By.id("policy_group_selector_dropdown_button_text")).getText().trim();
+	}
+
+	private java.util.List<WebElement> policyGroupOptionButtons() {
+		return driver.findElements(By.cssSelector(
+				"#policy_group_selector_dropdown_listbox button[id^='policy_group_selector_option_button_']"));
 	}
 
 	public boolean isPolicyGroupPlaceHolderDisplayed() {

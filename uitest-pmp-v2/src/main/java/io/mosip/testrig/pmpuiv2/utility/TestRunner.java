@@ -98,6 +98,8 @@ public class TestRunner {
 
 			XmlSuite suite = new XmlSuite();
 			suite.setName("MySuite");
+			// Sequential order applies only to the classes listed for the selected scenario.
+			suite.setPreserveOrder(true);
 			suite.addListener("io.mosip.testrig.pmpuiv2.utility.EmailableReport");
 
 			// Define all available XmlClasses
@@ -119,6 +121,8 @@ public class TestRunner {
 					"io.mosip.testrig.pmpuiv2.testcase.OidcClientMultilingualFieldsTest");
 			XmlClass deviceCreationTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.DeviceCreationTest");
 			XmlClass policyGroupTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.PolicyGroupTest");
+			XmlClass policyGroupInfiniteScrollTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.PolicyGroupInfiniteScrollTest");
 			XmlClass certificateTrustStoreTest = new XmlClass(
 					"io.mosip.testrig.pmpuiv2.testcase.CertificateTrustStoreTest");
 			XmlClass apiKeyAuthPartnerTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.ApiKeyAuthPartnerTest");
@@ -158,6 +162,8 @@ public class TestRunner {
 			XmlClass mispPartnerTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.MispPartnerTest");
 			XmlClass mispPolicyTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.MispPolicyTest");
 			XmlClass abisPartnerTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.AbisPartnerTest");
+			XmlClass abisPartnerPolicyLinkingTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.AbisPartnerPolicyLinkingTest");
 			XmlClass onlineVerificationPartnerTest = new XmlClass(
 					"io.mosip.testrig.pmpuiv2.testcase.OnlineVerificationPartnerTest");
 			XmlClass onlineVerificationPartnerViewTest = new XmlClass(
@@ -165,6 +171,20 @@ public class TestRunner {
 			XmlClass onlineVerificationPartnerDeactivateTest = new XmlClass(
 					"io.mosip.testrig.pmpuiv2.testcase.OnlineVerificationPartnerDeactivateTest");
 			XmlClass mispServicesTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.MispServicesTest");
+			XmlClass manualAdjudicationPartnerTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.ManualAdjudicationPartnerTest");
+			XmlClass manualAdjudicationPolicyTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.ManualAdjudicationPolicyTest");
+			XmlClass biometricConfigurationTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.BiometricConfigurationTest");
+			XmlClass biometricConfigurationListingTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.BiometricConfigurationListingTest");
+			XmlClass biometricConfigurationViewTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.BiometricConfigurationViewTest");
+			XmlClass biometricConfigurationDeleteTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.BiometricConfigurationDeleteTest");
+			XmlClass mapBiometricExtractorProviderTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.MapBiometricExtractorProviderTest");
 
 			List<XmlClass> classes = new ArrayList<>();
 			String[] scenarioNames = ConfigManager.gettestcases().split(",");
@@ -222,6 +242,9 @@ public class TestRunner {
 					break;
 				case "PolicyGroupTest":
 					addClassIfAbsent(classes, partnerAdminCreation, policyAdminAndPartnerCreation, policyGroupTest);
+					break;
+				case "PolicyGroupInfiniteScrollTest":
+					addClassIfAbsent(classes, partnerAdminCreation, policyGroupInfiniteScrollTest);
 					break;
 
 				// STEP 4
@@ -320,6 +343,9 @@ public class TestRunner {
 				case "AbisPartnerTest":
 					addClassIfAbsent(classes, partnerAdminCreation, abisPartnerTest);
 					break;
+				case "AbisPartnerPolicyLinkingTest":
+					addClassIfAbsent(classes, partnerAdminCreation, abisPartnerPolicyLinkingTest);
+					break;
 				case "OnlineVerificationPartnerTest":
 					addClassIfAbsent(classes, partnerAdminCreation, onlineVerificationPartnerTest);
 					break;
@@ -329,8 +355,32 @@ public class TestRunner {
 				case "OnlineVerificationPartnerDeactivateTest":
 					addClassIfAbsent(classes, partnerAdminCreation, onlineVerificationPartnerDeactivateTest);
 					break;
+				case "ManualAdjudicationPartnerTest":
+					addClassIfAbsent(classes, partnerAdminCreation, manualAdjudicationPartnerTest);
+					break;
+				case "ManualAdjudicationPolicyTest":
+					addClassIfAbsent(classes, partnerAdminCreation, manualAdjudicationPartnerTest,
+							manualAdjudicationPolicyTest);
+					break;
 				case "MispServicesTest":
 					addClassIfAbsent(classes, partnerAdminCreation, mispPartnerTest, mispPolicyTest, mispServicesTest);
+					break;
+				case "BiometricConfigurationTest":
+					addClassIfAbsent(classes, partnerAdminCreation, biometricConfigurationTest);
+					break;
+				case "BiometricConfigurationListingTest":
+					addClassIfAbsent(classes, partnerAdminCreation, biometricConfigurationTest,
+							biometricConfigurationListingTest);
+					break;
+				case "BiometricConfigurationViewTest":
+					addClassIfAbsent(classes, partnerAdminCreation, biometricConfigurationTest,
+							biometricConfigurationViewTest);
+					break;
+				case "BiometricConfigurationDeleteTest":
+					addClassIfAbsent(classes, partnerAdminCreation, biometricConfigurationDeleteTest);
+					break;
+				case "MapBiometricExtractorProviderTest":
+					addClassIfAbsent(classes, partnerAdminCreation, mapBiometricExtractorProviderTest);
 					break;
 
 				// Unknown test name
@@ -341,6 +391,7 @@ public class TestRunner {
 
 			XmlTest test = new XmlTest(suite);
 			test.setName("MyTest");
+			test.setPreserveOrder(true);
 			test.setXmlClasses(classes);
 
 			List<XmlSuite> suites = new ArrayList<>();

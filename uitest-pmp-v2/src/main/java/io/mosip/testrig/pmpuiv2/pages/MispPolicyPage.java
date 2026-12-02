@@ -179,6 +179,7 @@ public class MispPolicyPage extends BasePage {
 
 	public void selectPolicyGroupDropdown(String value) {
 		clickOnElement(policyGroupDropdown);
+		waitForPolicyGroupFirstPage();
 		clearTextBox(policyGroupDropdownSearchInput);
 		enter(policyGroupDropdownSearchInput, value);
 

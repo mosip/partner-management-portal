@@ -174,6 +174,7 @@ public class MispServicesTest extends BaseClass {
         assertEquals(mispServicesPage.getMispLicenseListRowCount(), expectedRowCountOnPage,
                 GlobalConstants.isMispLicenseListSubTitleCountMatchesRowCount);
 
+        mispServicesPage.scrollToStartPage();
         assertTrue(mispServicesPage.isGenerateMispLicenceKeyButtonPositionedTopRight(),
                 GlobalConstants.isGenerateMispLicenceKeyButtonPositionedTopRight);
         assertTrue(mispServicesPage.isFilterButtonDisplayed(), GlobalConstants.isFilterButtonDisplayed);

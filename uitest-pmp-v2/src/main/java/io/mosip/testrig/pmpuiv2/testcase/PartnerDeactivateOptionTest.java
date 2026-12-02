@@ -331,7 +331,12 @@ public class PartnerDeactivateOptionTest extends BaseClass {
 			assertTrue(partnerAdminPage.isActivatedPartnersDisplayed(), GlobalConstants.isActivatedPartnersDisplayed);
 		}
 
-		partnerAdminPage.clickOnActionsButton();
+		if (activated) {
+			// The partner ID filter also lists pmpui-deactivate2, so pick this partner's own row.
+			partnerAdminPage.clickOnActionsButtonForPartner(GlobalConstants.PARTNERDETAILS_USER_ID);
+		} else {
+			partnerAdminPage.clickOnActionsButton();
+		}
 	}
 
 	private void openDeactivatePopupForActivePartner() {

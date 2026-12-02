@@ -179,7 +179,7 @@ public class KeycloakUserManager extends BaseTestCaseFunc {
 			String moduleSpecificUserToBeRemoved = BaseTestCaseFunc.currentModule + "-" + needsToBeRemovedUser;
 			RealmResource realmResource = keycloakInstance.realm(ConfigManager.getIAMRealmId());
 			UsersResource usersRessource = realmResource.users();
-			List<UserRepresentation> usersFromDB = usersRessource.search(moduleSpecificUserToBeRemoved);
+			List<UserRepresentation> usersFromDB = usersRessource.search(moduleSpecificUserToBeRemoved, true);
 			if (!usersFromDB.isEmpty()) {
 				UserResource userResource = usersRessource.get(usersFromDB.get(0).getId());
 				userResource.remove();
