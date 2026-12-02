@@ -181,7 +181,13 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 		listPage.clickOnViewBackButton();
 		assertEquals(listPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE),
 				GlobalConstants.PARTNER_POLICY_LINKING_TITLE, GlobalConstants.VIEW_POLICY_REQUEST_BACK_PRESERVES_FILTER);
-		assertEquals(listPage.getPartnerIdFilterValue(), GlobalConstants.VIEW_POLICY_REQUEST_PARTNER_ID,
+		// Applied filters stay active after Back even when the filter inputs are collapsed.
+		assertTrue(listPage.isFilterResetButtonEnabledQuick(),
+				GlobalConstants.VIEW_POLICY_REQUEST_BACK_PRESERVES_FILTER);
+		assertTrue(listPage
+				.waitUntilFirstPolicyRequestRowContains(GlobalConstants.VIEW_POLICY_REQUEST_PARTNER_ID,
+						GlobalConstants.VIEW_POLICY_REQUEST_POLICY_STEP1)
+				.contains(GlobalConstants.VIEW_POLICY_REQUEST_PARTNER_ID),
 				GlobalConstants.VIEW_POLICY_REQUEST_BACK_PRESERVES_FILTER);
 	}
 
