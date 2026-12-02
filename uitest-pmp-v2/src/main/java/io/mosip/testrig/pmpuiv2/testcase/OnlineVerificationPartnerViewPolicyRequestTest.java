@@ -225,8 +225,12 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 	}
 
 	private PartnerPolicyMappingPage openPolicyRequestList() {
-		new DashboardPage(driver).clickOnPartnerPolicyMappingTab();
+		DashboardPage dashboardPage = new DashboardPage(driver);
 		PartnerPolicyMappingPage listPage = new PartnerPolicyMappingPage(driver);
+		if (!dashboardPage.isPartnerPolicyMappingTabDisplayed()) {
+			listPage.clickOnHomeButton();
+		}
+		dashboardPage.clickOnPartnerPolicyMappingTab();
 		listPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE);
 		return listPage;
 	}
@@ -297,8 +301,13 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 
 	private void requestPolicy(String policyName) {
 		DashboardPage dashboardPage = new DashboardPage(driver);
-		dashboardPage.clickOnPartnerPolicyMappingTab();
 		PartnerPolicyMappingPage policyMappingPage = new PartnerPolicyMappingPage(driver);
+		// Setup creates several requests in one method; after Cancel/Go Back we are already
+		// on the list, so go Home before using the dashboard Partner-Policy Linking card.
+		if (!dashboardPage.isPartnerPolicyMappingTabDisplayed()) {
+			policyMappingPage.clickOnHomeButton();
+		}
+		dashboardPage.clickOnPartnerPolicyMappingTab();
 		policyMappingPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE);
 		policyMappingPage.clickOnRequestPolicyButton();
 		policyMappingPage.selectPartnerType(GlobalConstants.ONLINE_VERIFICATION_PARTNER);
