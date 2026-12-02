@@ -664,6 +664,13 @@ public class AuthPolicyPage extends BasePage {
 		if (!"true".equals(button.getAttribute("aria-expanded"))) {
 			clickOnElement(button);
 		}
+		waitForPolicyGroupOptionsPresent();
+		// Mount debounce can leave fetchData true after the first page lands, which keeps the
+		// "loading more" marker up and blocks page 2. Reopen once so the next fetch clears it.
+		if (!driver.findElements(By.id("policy_group_selector_loading_more")).isEmpty()) {
+			reopenPolicyGroupDropdownToClearFetch();
+		}
+		waitForPolicyGroupFirstPage();
 	}
 
 	public boolean isPolicyGroupDropdownSearchInputDisplayed() {
@@ -671,18 +678,26 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public int waitForPolicyGroupOptionCount(int expectedCount) {
-		new WebDriverWait(driver, Duration.ofSeconds(20))
-				.until(d -> policyGroupOptionButtons().size() >= expectedCount);
+		new WebDriverWait(driver, Duration.ofSeconds(20)).until(d -> policyGroupOptionButtons().size() >= expectedCount
+				&& d.findElements(By.id("policy_group_selector_loading_more")).isEmpty());
 		return policyGroupOptionButtons().size();
 	}
 
 	public int scrollPolicyGroupList(int currentCount) {
+		waitForPolicyGroupFirstPage();
+		if (!driver.findElements(By.id("policy_group_selector_loading_more")).isEmpty()) {
+			reopenPolicyGroupDropdownToClearFetch();
+			waitForPolicyGroupFirstPage();
+		}
 		int settled = policyGroupOptionButtons().size();
 		if (settled > currentCount) {
 			return settled;
 		}
 		int baseline = Math.max(settled, currentCount);
 		new WebDriverWait(driver, Duration.ofSeconds(20)).until(d -> {
+			if (!d.findElements(By.id("policy_group_selector_loading_more")).isEmpty()) {
+				return false;
+			}
 			java.util.List<WebElement> lists = d.findElements(By.id("policy_group_selector_dropdown_listbox"));
 			if (!lists.isEmpty()) {
 				((JavascriptExecutor) d).executeScript(
@@ -696,6 +711,29 @@ public class AuthPolicyPage extends BasePage {
 			return policyGroupOptionButtons().size() > baseline;
 		});
 		return policyGroupOptionButtons().size();
+	}
+
+	private void waitForPolicyGroupOptionsPresent() {
+		new WebDriverWait(driver, Duration.ofSeconds(20)).until(d -> !d.findElements(By.cssSelector(
+				"#policy_group_selector_dropdown_listbox button[id^='policy_group_selector_option_button_']"))
+				.isEmpty());
+	}
+
+	private void reopenPolicyGroupDropdownToClearFetch() {
+		By buttonId = By.id("policy_group_selector_dropdown_button");
+		WebElement button = new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.elementToBeClickable(buttonId));
+		if ("true".equals(button.getAttribute("aria-expanded"))) {
+			clickOnElement(button);
+			new WebDriverWait(driver, Duration.ofSeconds(10))
+					.until(d -> !"true".equals(d.findElement(buttonId).getAttribute("aria-expanded")));
+		}
+		button = new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.elementToBeClickable(buttonId));
+		clickOnElement(button);
+		new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(d -> "true".equals(d.findElement(buttonId).getAttribute("aria-expanded")));
+		waitForPolicyGroupOptionsPresent();
 	}
 
 	public int searchOpenPolicyGroupDropdown(String value) {
