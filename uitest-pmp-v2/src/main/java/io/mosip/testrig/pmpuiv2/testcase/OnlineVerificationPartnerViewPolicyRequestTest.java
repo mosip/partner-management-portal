@@ -107,7 +107,7 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 		assertEquals(viewPage.waitUntilBiometricMappingState(), "mapped",
 				GlobalConstants.VIEW_POLICY_REQUEST_BIOMETRIC_MAPPED);
 		assertTrue(viewPage.isFaceBiometricModalityMapped(), GlobalConstants.VIEW_POLICY_REQUEST_BIOMETRIC_MAPPED);
-		assertTrue(viewPage.isProviderConfigurationMapped(GlobalConstants.VIEW_POLICY_REQUEST_CONFIG_NAME),
+		assertTrue(viewPage.isProviderNameMapped(GlobalConstants.VIEW_POLICY_REQUEST_PROVIDER_NAME),
 				GlobalConstants.VIEW_POLICY_REQUEST_BIOMETRIC_MAPPED);
 	}
 

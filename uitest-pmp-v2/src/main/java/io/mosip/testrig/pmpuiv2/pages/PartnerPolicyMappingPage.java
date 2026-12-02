@@ -1417,11 +1417,11 @@ public class PartnerPolicyMappingPage extends BasePage {
 
 	public String waitUntilBiometricMappingState() {
 		return new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
-			if (isElementDisplayedQuick(noBiometricExtractorMappedMessage, ABSENCE_CHECK_TIMEOUT)) {
-				return "unmapped";
-			}
 			if (isElementDisplayedQuick(faceModalityMappedCell, ABSENCE_CHECK_TIMEOUT)) {
 				return "mapped";
+			}
+			if (isElementDisplayedQuick(noBiometricExtractorMappedMessage, ABSENCE_CHECK_TIMEOUT)) {
+				return "unmapped";
 			}
 			return null;
 		});
@@ -1431,9 +1431,9 @@ public class PartnerPolicyMappingPage extends BasePage {
 		return isElementDisplayedQuick(faceModalityMappedCell, ABSENCE_CHECK_TIMEOUT);
 	}
 
-	public boolean isProviderConfigurationMapped(String configurationName) {
-		By configurationCell = By.xpath("//table//td[normalize-space()='" + configurationName + "']");
-		return isElementDisplayedQuick(configurationCell, ABSENCE_CHECK_TIMEOUT);
+	public boolean isProviderNameMapped(String providerName) {
+		By providerCell = By.xpath("//table//td[normalize-space()='" + providerName + "']");
+		return isElementDisplayedQuick(providerCell, ABSENCE_CHECK_TIMEOUT);
 	}
 
 	public String waitUntilCredentialTypeValue() {
