@@ -555,6 +555,42 @@ public class OidcClientPage extends BasePage {
 	@FindBy(id = "oidc_client_details_org_name_context")
 	private WebElement oidcClientDetailsOrgNameContext;
 
+	@FindBy(id = "view_admin_oidc_clients_sub_title_id")
+	private WebElement adminOidcClientPrimaryName;
+
+	@FindBy(id = "oidc_client_details_client_name_multilang_label")
+	private WebElement clientNameMultilangLabel;
+
+	@FindBy(id = "oidc_client_client_name_multilang")
+	private WebElement clientNameMultilangTable;
+
+	@FindBy(xpath = "//p[text()='Forgot Password Banner Required']")
+	private WebElement forgotPasswordBannerViewLabel;
+
+	@FindBy(xpath = "//p[text()='SignUp Banner Required']")
+	private WebElement signUpBannerViewLabel;
+
+	@FindBy(xpath = "//p[text()='Consent Expiry Duration (in Minutes)']")
+	private WebElement consentExpiryViewLabel;
+
+	@FindBy(xpath = "//p[text()='User Info Response Type']")
+	private WebElement userInfoResponseTypeViewLabel;
+
+	@FindBy(xpath = "//p[text()='Purpose Type']")
+	private WebElement purposeTypeViewLabel;
+
+	@FindBy(xpath = "//p[text()='Purpose Title (Multi-language)']")
+	private WebElement purposeTitleViewLabel;
+
+	@FindBy(xpath = "//p[text()='Purpose Subtitle (Multi-language)']")
+	private WebElement purposeSubtitleViewLabel;
+
+	@FindBy(xpath = "//p[text()='Purpose Title (Multi-language)']/following-sibling::div[contains(@class,'border')][1]//table")
+	private WebElement purposeTitleTable;
+
+	@FindBy(xpath = "//p[text()='Purpose Subtitle (Multi-language)']/following-sibling::div[contains(@class,'border')][1]//table")
+	private WebElement purposeSubtitleTable;
+
 	@FindBy(xpath = "//p[@class='text-base font-bold text-[#1447B2] truncate']")
 	private WebElement activatedOidcClientIdElement;
 
@@ -728,6 +764,9 @@ public class OidcClientPage extends BasePage {
 
 	@FindBy(xpath = "//tr[@id='oidc_client_list_item1']/td[4]")
 	private WebElement firstOidcClientRowName;
+
+	@FindBy(xpath = "//tr[@id='oidc_client_list_item1']/td[5]")
+	private WebElement firstAdminOidcClientRowName;
 
 	@FindBy(xpath = "//tr[@id='oidc_client_list_item1']/td[6]")
 	private WebElement firstOidcClientRowStatus;
@@ -1975,6 +2014,14 @@ public class OidcClientPage extends BasePage {
 		return waitForElementText(firstOidcClientRowName, expectedName);
 	}
 
+	public String getFirstAdminOidcClientRowName() {
+		return getTextFromLocator(firstAdminOidcClientRowName).trim();
+	}
+
+	public boolean waitForFirstAdminOidcClientRowName(String expectedName) {
+		return waitForElementText(firstAdminOidcClientRowName, expectedName);
+	}
+
 	// Partner view: the OIDC client name filter is a dropdown (the admin view has a text box instead).
 	public void selectOidcClientNameInFilter(String clientName) {
 		try {
@@ -2075,6 +2122,109 @@ public class OidcClientPage extends BasePage {
 
 	public String getForgotPasswordBannerInfoTooltipText() {
 		return getTextFromLocator(forgotPasswordBannerInfoTooltip).trim();
+	}
+
+	public String getAdminOidcClientPrimaryNameText() {
+		return getTextFromLocator(adminOidcClientPrimaryName).trim();
+	}
+
+	public boolean isClientNameMultilangLabelDisplayed() {
+		return isElementDisplayed(clientNameMultilangLabel);
+	}
+
+	public boolean isClientNameMultilangTableDisplayed() {
+		return isElementDisplayed(clientNameMultilangTable);
+	}
+
+	public boolean isClientNameMultilangTableDisplayedQuick() {
+		return isElementDisplayedQuick(By.id("oidc_client_client_name_multilang"), ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isClientNameMultilangTableContaining(String text) {
+		return getTextFromLocator(clientNameMultilangTable).contains(text);
+	}
+
+	public boolean isForgotPasswordBannerViewLabelDisplayed() {
+		return isElementDisplayed(forgotPasswordBannerViewLabel);
+	}
+
+	public boolean isSignUpBannerViewLabelDisplayed() {
+		return isElementDisplayed(signUpBannerViewLabel);
+	}
+
+	public boolean isConsentExpiryViewLabelDisplayed() {
+		return isElementDisplayed(consentExpiryViewLabel);
+	}
+
+	public boolean isUserInfoResponseTypeViewLabelDisplayed() {
+		return isElementDisplayed(userInfoResponseTypeViewLabel);
+	}
+
+	public boolean isPurposeTypeViewLabelDisplayed() {
+		return isElementDisplayed(purposeTypeViewLabel);
+	}
+
+	public boolean isPurposeTitleViewLabelDisplayed() {
+		return isElementDisplayed(purposeTitleViewLabel);
+	}
+
+	public boolean isPurposeSubtitleViewLabelDisplayed() {
+		return isElementDisplayed(purposeSubtitleViewLabel);
+	}
+
+	public boolean isPurposeTitleTableDisplayed() {
+		return isElementDisplayed(purposeTitleTable);
+	}
+
+	public boolean isPurposeTitleTableDisplayedQuick() {
+		return isElementDisplayedQuick(By.xpath(
+				"//p[text()='Purpose Title (Multi-language)']/following-sibling::div[contains(@class,'border')][1]//table"),
+				ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isPurposeSubtitleTableDisplayed() {
+		return isElementDisplayed(purposeSubtitleTable);
+	}
+
+	public boolean isPurposeSubtitleTableDisplayedQuick() {
+		return isElementDisplayedQuick(By.xpath(
+				"//p[text()='Purpose Subtitle (Multi-language)']/following-sibling::div[contains(@class,'border')][1]//table"),
+				ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isPurposeTitleTableContaining(String text) {
+		return getTextFromLocator(purposeTitleTable).contains(text);
+	}
+
+	public boolean isPurposeSubtitleTableContaining(String text) {
+		return getTextFromLocator(purposeSubtitleTable).contains(text);
+	}
+
+	public boolean isBlankOptionalValueDisplayedFor(String fieldLabel) {
+		return isElementDisplayedQuick(By.xpath("//p[normalize-space()='" + fieldLabel
+				+ "']/following-sibling::p[normalize-space()='-'][1]"), ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isViewOidcPageReadOnly() {
+		int editable = driver.findElements(By.cssSelector(
+				"input:not([type='hidden']):not([disabled]), textarea:not([disabled]), select:not([disabled])"))
+				.size();
+		return editable == 0 && isViewOidcClientDetailsPageTitleDisplayed();
+	}
+
+	public boolean isViewOidcEditActionDisplayedQuick() {
+		return isElementDisplayedQuick(By.xpath(
+				"//button[normalize-space()='Save' or normalize-space()='Edit' or normalize-space()='Delete' or normalize-space()='Update']"),
+				ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isAdminOidcViewErrorMessageDisplayedQuick() {
+		return isElementDisplayedQuick(By.id("view_admin_oidc_client_details_error_msg"), ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isPrimaryInformationSectionAboveAdditionalInformation() {
+		return primaryInformationSectionHeader.getLocation().getY() < additionalInformationSectionHeader.getLocation()
+				.getY();
 	}
 
 }
