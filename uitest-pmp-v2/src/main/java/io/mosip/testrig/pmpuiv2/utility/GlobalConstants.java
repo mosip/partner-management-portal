@@ -696,6 +696,17 @@ public class GlobalConstants {
 	public static final String PURPOSE_TITLE_VIEW_LABEL = "Purpose Title (Multi-language)";
 	public static final String PURPOSE_SUBTITLE_VIEW_LABEL = "Purpose Subtitle (Multi-language)";
 	public static final String OIDC_CLIENT_NAME_MULTILANG_VIEW_LABEL = "OIDC Client Name (Multilingual Support)";
+	public static final String isAdminOidcMultilingualLanguageLabelsDisplayed = "Verify multilingual table shows language labels with matching saved values";
+	public static final String isAdminOidcMandatoryFieldValuesMatchCreation = "Verify Partner ID, Organisation, and Policy Name on admin view match creation data";
+	public static final String isAdminOidcMandatoryFieldsPlainText = "Verify mandatory OIDC fields are rendered as plain text on the view page";
+	public static final String isAdminOidcInvalidClientUnavailable = "Verify invalid OIDC client filter shows no results and cannot open View";
+	public static final String isAdminOidcDevicePartnerHasNoOidcClients = "Verify filtering by a non-auth partner shows no OIDC clients for View";
+	public static final String isAdminOidcViewSurvivesRefresh = "Verify View OIDC Client details remain after browser refresh";
+	public static final String isAdminOidcLongMultilingualValuesDisplayed = "Verify long multilingual client names are displayed without layout errors";
+	public static final String isAdminOidcMissingPurposeDisplayedAsBlank = "Verify missing purpose title and subtitle appear blank without errors";
+	public static final String isAdminOidcUnexpectedDetailsHandled = "Verify unavailable OIDC client details show an unexpected-error path with Go Back";
+	public static final String ENGLISH_LANGUAGE_LABEL = "English";
+	public static final String FRENCH_LANGUAGE_LABEL = "Français";
 	public static final String isClientNameLanguageRow1PlaceholderCorrect = "Verify placeholder text for the first OIDC Client Name (Multilingual) row's textbox";
 	public static final String isPublicKeyFormatErrorDisplayed = "Verify if Public key format error displayed";
 	public static final String isInvalidLogoUriErrorDisplayed = "Verify if Logo Uri format error displayed";

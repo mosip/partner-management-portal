@@ -2206,25 +2206,65 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isViewOidcPageReadOnly() {
-		int editable = driver.findElements(By.cssSelector(
+		int editableInputs = driver.findElements(By.cssSelector(
 				"input:not([type='hidden']):not([disabled]), textarea:not([disabled]), select:not([disabled])"))
 				.size();
-		return editable == 0 && isViewOidcClientDetailsPageTitleDisplayed();
+		int contentEditable = driver.findElements(By.cssSelector("[contenteditable='true']")).size();
+		return editableInputs == 0 && contentEditable == 0 && isViewOidcClientDetailsPageTitleDisplayed()
+				&& isOidcClientDetailsBackButtonDisplayed() && !isViewOidcEditActionDisplayedQuick();
 	}
 
 	public boolean isViewOidcEditActionDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath(
 				"//button[normalize-space()='Save' or normalize-space()='Edit' or normalize-space()='Delete' or normalize-space()='Update']"),
-				ABSENCE_CHECK_TIMEOUT);
+				ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("oidc_edit_btn"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("oidc_edit_submit_btn"), ABSENCE_CHECK_TIMEOUT);
 	}
 
 	public boolean isAdminOidcViewErrorMessageDisplayedQuick() {
 		return isElementDisplayedQuick(By.id("view_admin_oidc_client_details_error_msg"), ABSENCE_CHECK_TIMEOUT);
 	}
 
+	public boolean isAdminOidcUnexpectedErrorDisplayed() {
+		return isElementDisplayedQuick(By.id("view_admin_oidc_clients_unexpected_error"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("view_admin_oidc_clients_go_back_btn"), ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public void clickOnAdminOidcUnexpectedErrorGoBackButton() {
+		click(By.id("view_admin_oidc_clients_go_back_btn"));
+	}
+
 	public boolean isPrimaryInformationSectionAboveAdditionalInformation() {
 		return primaryInformationSectionHeader.getLocation().getY() < additionalInformationSectionHeader.getLocation()
 				.getY();
+	}
+
+	public String getOidcClientDetailsPartnerIdText() {
+		return getTextFromLocator(oidcClientDetailsPartnerIdContext).trim();
+	}
+
+	public String getOidcClientDetailsOrgNameText() {
+		return getTextFromLocator(oidcClientDetailsOrgNameContext).trim();
+	}
+
+	public String getOidcClientDetailsPolicyNameText() {
+		return getTextFromLocator(oidcClientDetailsPolicyNameContext).trim();
+	}
+
+	public String getClientNameMultilangTableText() {
+		return getTextFromLocator(clientNameMultilangTable).trim();
+	}
+
+	public boolean isClientNameMultilangTableShowingLanguageAndValue(String languageLabel, String clientNameValue) {
+		String tableText = getClientNameMultilangTableText();
+		return tableText.contains(languageLabel) && tableText.contains(clientNameValue);
+	}
+
+	public boolean isMandatoryFieldRenderedAsPlainText(String fieldContextId) {
+		return isElementDisplayedQuick(By.cssSelector("p#" + fieldContextId), ABSENCE_CHECK_TIMEOUT)
+				&& driver.findElements(By.cssSelector("#" + fieldContextId + " input, #" + fieldContextId
+						+ " textarea, #" + fieldContextId + " select")).isEmpty();
 	}
 
 }
