@@ -25,7 +25,8 @@ public class OidcClientAdminViewEnhancementsTest extends BaseClass {
 
 	private static final String PURPOSE_TITLE_PREFIX = "Admin View Purpose Title ";
 	private static final String PURPOSE_SUBTITLE_PREFIX = "Admin View Purpose Subtitle ";
-	private static final String LONG_NAME_SUFFIX = "X".repeat(80);
+	// Keep under eSignet clientNameLangMap length limit (invalid_client_name_length)
+	private static final String LONG_NAME_SUFFIX = "LongVal";
 
 	private DashboardPage dashboardPage;
 	private LoginPage loginPage;
