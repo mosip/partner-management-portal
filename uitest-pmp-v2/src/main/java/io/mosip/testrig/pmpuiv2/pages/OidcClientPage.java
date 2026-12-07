@@ -294,6 +294,33 @@ public class OidcClientPage extends BasePage {
 	@FindBy(id = "oidc_edit_enter_client_name_input")
 	private WebElement editOidcClientName;
 
+	@FindBy(id = "oidc_edit_enter_logo_url_input")
+	private WebElement editOidcLogoUriInput;
+
+	@FindBy(id = "oidc_edit_enter_redirect_url1")
+	private WebElement editOidcRedirectUriInput;
+
+	@FindBy(id = "edit_oidc_partner_id")
+	private WebElement editOidcPartnerIdField;
+
+	@FindBy(id = "edit_oidc_public_key")
+	private WebElement editOidcPublicKeyField;
+
+	@FindBy(id = "edit_oidc_policy_group")
+	private WebElement editOidcPolicyGroupField;
+
+	@FindBy(id = "edit_oidc_policy_name")
+	private WebElement editOidcPolicyNameField;
+
+	@FindBy(id = "oidc_edit_undo_changes_btn")
+	private WebElement editOidcUndoChangesButton;
+
+	@FindBy(id = "edit_oidc_invalid_logo_url")
+	private WebElement editOidcInvalidLogoUrlError;
+
+	@FindBy(id = "edit_oidc_invalid_redirect_url")
+	private WebElement editOidcInvalidRedirectUrlError;
+
 	@FindBy(id = "oidc_deactive_btn")
 	private WebElement oidcDeactivateButton;
 
@@ -1805,6 +1832,14 @@ public class OidcClientPage extends BasePage {
 		clickOnElement(purposeTypeOptionLogin);
 	}
 
+	public void clickOnVerifyPurposeOption() {
+		clickOnElement(purposeTypeOptionVerify);
+	}
+
+	public void clickOnLinkPurposeOption() {
+		clickOnElement(purposeTypeOptionLink);
+	}
+
 	public boolean isPurposeTitleLabelDisplayed() {
 		return isElementDisplayed(purposeTitleLabel);
 	}
@@ -2075,6 +2110,77 @@ public class OidcClientPage extends BasePage {
 
 	public String getForgotPasswordBannerInfoTooltipText() {
 		return getTextFromLocator(forgotPasswordBannerInfoTooltip).trim();
+	}
+
+	public boolean isPrimaryInformationSectionAboveAdditionalInformation() {
+		return primaryInformationSectionHeader.getLocation().getY() < additionalInformationSectionHeader.getLocation()
+				.getY();
+	}
+
+	public void enterEditOidcClientName(String value) {
+		enter(editOidcClientName, value);
+	}
+
+	public String getEditOidcClientNameValue() {
+		return getTextFromAttribute(editOidcClientName, "value");
+	}
+
+	public void enterEditOidcLogoUri(String value) {
+		enter(editOidcLogoUriInput, value);
+	}
+
+	public void enterEditOidcRedirectUri(String value) {
+		enter(editOidcRedirectUriInput, value);
+	}
+
+	public boolean isEditOidcPartnerIdDisabled() {
+		return isElementDisabled(editOidcPartnerIdField);
+	}
+
+	public boolean isEditOidcPolicyGroupDisabled() {
+		return isElementDisabled(editOidcPolicyGroupField);
+	}
+
+	public boolean isEditOidcPolicyNameDisabled() {
+		return isElementDisabled(editOidcPolicyNameField);
+	}
+
+	public boolean isEditOidcPublicKeyReadOnly() {
+		return isElementDisplayed(editOidcPublicKeyField)
+				&& driver.findElements(By.cssSelector("#edit_oidc_public_key input, #edit_oidc_public_key textarea"))
+						.isEmpty();
+	}
+
+	public boolean isOidcEditSubmitButtonEnabled() {
+		return isElementEnabled(oidcEditSubmitButton);
+	}
+
+	public boolean isOidcEditSubmitButtonDisabled() {
+		return isElementDisabled(oidcEditSubmitButton);
+	}
+
+	public boolean isEditOidcUndoChangesButtonDisplayed() {
+		return isElementDisplayed(editOidcUndoChangesButton);
+	}
+
+	public void clickOnEditOidcUndoChangesButton() {
+		clickOnElement(editOidcUndoChangesButton);
+	}
+
+	public boolean isEditOidcInvalidLogoUrlErrorDisplayed() {
+		return isElementDisplayed(editOidcInvalidLogoUrlError);
+	}
+
+	public boolean isEditOidcInvalidRedirectUrlErrorDisplayed() {
+		return isElementDisplayed(editOidcInvalidRedirectUrlError);
+	}
+
+	public boolean isAdditionalInformationSectionCollapsedQuick() {
+		return !isUserInfoResponseTypeDropdownDisplayedQuick();
+	}
+
+	public String getPurposeTitleTextValue() {
+		return getTextFromAttribute(purposeTitleTextBox, "value");
 	}
 
 }
