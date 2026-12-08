@@ -43,5 +43,8 @@ public class LocaleTextAra {
 	public static final String API_KEY_ACTION_VIEW_OPTION_TEXT = "منظر";
 	public static final String API_KEY_ACTION_EDIT_EXPIRY_OPTION_TEXT = "تعديل تاريخ انتهاء الصلاحية";
 	public static final String API_KEY_ACTION_DEACTIVATE_OPTION_TEXT = "إلغاء التنشيط";
+	public static final String OIDC_PURPOSE_TYPE_LOGIN = "تسجيل الدخول";
+	public static final String OIDC_PURPOSE_TYPE_LINK = "رابط";
+	public static final String OIDC_PURPOSE_TYPE_VERIFY = "التحقق";
 
 }

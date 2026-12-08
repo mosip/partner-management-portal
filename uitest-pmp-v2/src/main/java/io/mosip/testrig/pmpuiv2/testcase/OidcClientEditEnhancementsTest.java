@@ -7,18 +7,10 @@ import org.testng.annotations.Test;
 
 import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
 import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
-import io.mosip.testrig.pmpuiv2.pages.DashboardPage;
-import io.mosip.testrig.pmpuiv2.pages.LoginPage;
 import io.mosip.testrig.pmpuiv2.pages.OidcClientPage;
 import io.mosip.testrig.pmpuiv2.utility.BaseClass;
 import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 
-/**
- * Partner Edit OIDC Client enhancements (MOSIP-43565).
- * Covers edit form layout/read-only fields, multilingual name, redirect URI,
- * purpose type change, consent expiry, toggles, invalid URI validation, and
- * blank optional additional-info submit.
- */
 @Test(dependsOnGroups = { "PolicyCreationForAuthPartner" }, groups = { "OidcClientEditEnhancementsTest" })
 public class OidcClientEditEnhancementsTest extends BaseClass {
 
@@ -27,46 +19,58 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 	private static final String UPDATED_PURPOSE_TITLE_PREFIX = "Verify Purpose Title ";
 	private static final String UPDATED_PURPOSE_SUBTITLE_PREFIX = "Verify Purpose Subtitle ";
 
-	private DashboardPage dashboardPage;
-	private LoginPage loginPage;
-
 	private static String enhancedOidcClientName;
+	private static String multilingualOidcClientName;
 	private static String blankOptionalOidcClientName;
 	private static String purposeTitleText;
 	private static String purposeSubtitleText;
-	private static String updatedClientName;
+	private static String updatedMultilingualClientName;
 	private static String frenchMultilingualName;
 	private static String updatedRedirectUri;
+	private static String updatedPurposeTitle;
+	private static String updatedPurposeSubtitle;
 
 	@Test(priority = 1, description = "Create OIDC Clients with purpose details and blank optionals for edit coverage")
 	public void createOidcClientsForEdit() {
-		enhancedOidcClientName = GlobalConstants.DEFAULT_POLICY + "editenh" + BaseClass.data;
-		blankOptionalOidcClientName = GlobalConstants.DEFAULT_POLICY + "editblank" + BaseClass.data;
+		OidcClientPage.init(ConfigManager.getloginlang());
+
+		enhancedOidcClientName = GlobalConstants.DEFAULT_POLICY + "editEnhancement" + BaseClass.data;
+		multilingualOidcClientName = GlobalConstants.DEFAULT_POLICY + "editMultiLang" + BaseClass.data;
+		blankOptionalOidcClientName = GlobalConstants.DEFAULT_POLICY + "editBlank" + BaseClass.data;
 		purposeTitleText = PURPOSE_TITLE_PREFIX + BaseClass.data;
 		purposeSubtitleText = PURPOSE_SUBTITLE_PREFIX + BaseClass.data;
-		updatedClientName = enhancedOidcClientName + "Updated";
-		frenchMultilingualName = enhancedOidcClientName + " FR";
+		updatedMultilingualClientName = multilingualOidcClientName + "Updated";
+		frenchMultilingualName = multilingualOidcClientName + " FR";
 		updatedRedirectUri = ConfigManager.getRedirectUri() + "edit";
+		updatedPurposeTitle = UPDATED_PURPOSE_TITLE_PREFIX + BaseClass.data;
+		updatedPurposeSubtitle = UPDATED_PURPOSE_SUBTITLE_PREFIX + BaseClass.data;
 
-		OidcClientPage oidcClientPage = openCreateOidcClientForm();
+		OidcClientPage oidcClientPage = OidcClientPage.openCreateOidcClientForm(driver);
 		fillMandatoryFields(oidcClientPage, enhancedOidcClientName);
 		oidcClientPage.clickOnAdditionalInformationSectionHeader();
 		oidcClientPage.clickOnPurposeTypeDropdown();
+		assertTrue(oidcClientPage.isLoginPurposeOptionDisplayed(), GlobalConstants.isEditOidcPurposeTypeChangedToVerify);
 		oidcClientPage.clickOnLoginPurposeOption();
+		assertTrue(oidcClientPage.getPurposeTypeDropdownPlaceholder().equalsIgnoreCase(OidcClientPage.OIDC_PURPOSE_TYPE_LOGIN),
+				GlobalConstants.isEditOidcPurposeTypeChangedToVerify);
 		oidcClientPage.clickOnAddPurposeTitleLanguageButton();
 		oidcClientPage.enterPurposeTitleText(purposeTitleText);
 		oidcClientPage.clickOnAddPurposeSubtitleLanguageButton();
 		oidcClientPage.enterPurposeSubtitleText(purposeSubtitleText);
 		submitAndConfirmOnList(oidcClientPage, enhancedOidcClientName);
 
-		oidcClientPage = openCreateOidcClientForm();
+		oidcClientPage = OidcClientPage.openCreateOidcClientForm(driver);
+		fillMandatoryFields(oidcClientPage, multilingualOidcClientName);
+		submitAndConfirmOnList(oidcClientPage, multilingualOidcClientName);
+
+		oidcClientPage = OidcClientPage.openCreateOidcClientForm(driver);
 		fillMandatoryFields(oidcClientPage, blankOptionalOidcClientName);
 		submitAndConfirmOnList(oidcClientPage, blankOptionalOidcClientName);
 	}
 
 	@Test(priority = 2, description = "Edit form matches create layout: Primary expanded, Additional collapsed, non-editable fields read-only", dependsOnMethods = "createOidcClientsForEdit")
 	public void editFormLayoutAndReadOnlyFields() {
-		OidcClientPage oidcClientPage = openEditOidcClientForm(enhancedOidcClientName);
+		OidcClientPage oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, enhancedOidcClientName);
 
 		assertTrue(oidcClientPage.isPrimaryInformationSectionDisplayed(),
 				GlobalConstants.isPrimaryInformationSectionDisplayed);
@@ -85,15 +89,15 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 				GlobalConstants.isEditOidcUndoChangesDisplayed);
 	}
 
-	@Test(priority = 3, description = "Scenario 1: Partner adds a multilingual Client Name translation and saves", dependsOnMethods = "editFormLayoutAndReadOnlyFields")
+	@Test(priority = 3, description = "Scenario 1: Partner adds a multilingual Client Name translation and saves", dependsOnMethods = "createOidcClientsForEdit")
 	public void editOidcClientNameMultilingual() {
-		OidcClientPage oidcClientPage = openEditOidcClientForm(enhancedOidcClientName);
+		OidcClientPage oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, multilingualOidcClientName);
 
-		oidcClientPage.enterEditOidcClientName(updatedClientName);
+		oidcClientPage.enterEditOidcClientName(updatedMultilingualClientName);
 		assertTrue(oidcClientPage.isAddClientNameLanguageButtonDisplayed(),
 				GlobalConstants.isAddNewLanguageButtonVisibleAndClickable);
 		oidcClientPage.clickOnAddClientNameLanguageButton();
-		oidcClientPage.enterClientNameForLanguageRow1(updatedClientName);
+		oidcClientPage.enterClientNameForLanguageRow1(updatedMultilingualClientName);
 		oidcClientPage.clickOnAddClientNameLanguageButton();
 		oidcClientPage.clickOnClientNameLanguageDropdownRow2();
 		oidcClientPage.selectFrenchForClientNameLanguageRow2();
@@ -105,17 +109,21 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 				GlobalConstants.isOidcModifiedSuccessfullyDisplayed);
 		oidcClientPage.clickConfirmationGoBackButton();
 
-		filterListByClientName(oidcClientPage, updatedClientName);
-		assertTrue(oidcClientPage.getFirstOidcClientRowName().contains(updatedClientName),
+		oidcClientPage.filterListByClientName(updatedMultilingualClientName);
+		assertTrue(oidcClientPage.isFirstOidcClientRowNameExact(updatedMultilingualClientName),
 				GlobalConstants.isEditOidcClientNameSaved);
 		assertTrue(oidcClientPage.getFirstOidcClientRowStatus().equalsIgnoreCase(GlobalConstants.PARTNER_STATUS_ACTIVE),
 				GlobalConstants.isEditOidcClientRemainsActive);
-		enhancedOidcClientName = updatedClientName;
+
+		oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, updatedMultilingualClientName);
+		assertTrue(oidcClientPage.getEditOidcClientNameValue().equals(updatedMultilingualClientName),
+				GlobalConstants.isEditOidcClientNameSaved);
+		multilingualOidcClientName = updatedMultilingualClientName;
 	}
 
-	@Test(priority = 4, description = "Scenario 2: Partner updates Redirect URI and sees success with Active status", dependsOnMethods = "editOidcClientNameMultilingual")
+	@Test(priority = 4, description = "Scenario 2: Partner updates Redirect URI and sees success with Active status", dependsOnMethods = "createOidcClientsForEdit")
 	public void editOidcRedirectUri() {
-		OidcClientPage oidcClientPage = openEditOidcClientForm(enhancedOidcClientName);
+		OidcClientPage oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, enhancedOidcClientName);
 
 		oidcClientPage.enterEditOidcRedirectUri(updatedRedirectUri);
 		assertTrue(oidcClientPage.isOidcEditSubmitButtonEnabled(), GlobalConstants.isEditOidcSubmitEnabledAfterChanges);
@@ -124,22 +132,28 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 				GlobalConstants.isOidcModifiedSuccessfullyDisplayed);
 		oidcClientPage.clickConfirmationGoBackButton();
 
-		filterListByClientName(oidcClientPage, enhancedOidcClientName);
-		assertTrue(oidcClientPage.getFirstOidcClientRowName().contains(enhancedOidcClientName),
+		oidcClientPage.filterListByClientName(enhancedOidcClientName);
+		assertTrue(oidcClientPage.isFirstOidcClientRowNameExact(enhancedOidcClientName),
 				GlobalConstants.isEditOidcRedirectUriSaved);
 		assertTrue(oidcClientPage.getFirstOidcClientRowStatus().equalsIgnoreCase(GlobalConstants.PARTNER_STATUS_ACTIVE),
 				GlobalConstants.isEditOidcClientRemainsActive);
+
+		oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, enhancedOidcClientName);
+		assertTrue(oidcClientPage.getEditOidcRedirectUriValue().equals(updatedRedirectUri),
+				GlobalConstants.isEditOidcRedirectUriSaved);
 	}
 
-	@Test(priority = 5, description = "Scenario 3: Partner changes Purpose Type Login to Verify and enters new purpose values", dependsOnMethods = "editOidcRedirectUri")
+	@Test(priority = 5, description = "Scenario 3: Partner changes Purpose Type Login to Verify and enters new purpose values", dependsOnMethods = "createOidcClientsForEdit")
 	public void editOidcPurposeTypeChange() {
-		OidcClientPage oidcClientPage = openEditOidcClientForm(enhancedOidcClientName);
+		OidcClientPage oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, enhancedOidcClientName);
 		oidcClientPage.clickOnAdditionalInformationSectionHeader();
 
 		assertTrue(oidcClientPage.isPurposeTypeDropdownDisplayed(), GlobalConstants.isPurposeTypeDropdownDisplayed);
+		assertTrue(oidcClientPage.getPurposeTypeDropdownPlaceholder().equalsIgnoreCase(OidcClientPage.OIDC_PURPOSE_TYPE_LOGIN),
+				GlobalConstants.isEditOidcPurposeTypeChangedToVerify);
 		oidcClientPage.clickOnPurposeTypeDropdown();
 		oidcClientPage.clickOnVerifyPurposeOption();
-		assertTrue(oidcClientPage.getPurposeTypeDropdownPlaceholder().equalsIgnoreCase("Verify"),
+		assertTrue(oidcClientPage.getPurposeTypeDropdownPlaceholder().equalsIgnoreCase(OidcClientPage.OIDC_PURPOSE_TYPE_VERIFY),
 				GlobalConstants.isEditOidcPurposeTypeChangedToVerify);
 
 		assertTrue(oidcClientPage.isPurposeTitleLabelDisplayed(),
@@ -147,30 +161,37 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 		assertTrue(oidcClientPage.isPurposeSubtitleLabelDisplayed(),
 				GlobalConstants.isPurposeTitleSubtitleDisplayedWhenPurposeTypeSelected);
 
-		String updatedTitle = UPDATED_PURPOSE_TITLE_PREFIX + BaseClass.data;
-		String updatedSubtitle = UPDATED_PURPOSE_SUBTITLE_PREFIX + BaseClass.data;
 		if (!oidcClientPage.isPurposeTitleLanguageDropdownDisplayedQuick()) {
 			oidcClientPage.clickOnAddPurposeTitleLanguageButton();
 		}
-		oidcClientPage.enterPurposeTitleText(updatedTitle);
+		oidcClientPage.enterPurposeTitleText(updatedPurposeTitle);
 		if (!oidcClientPage.isPurposeSubtitleLanguageDropdownDisplayedQuick()) {
 			oidcClientPage.clickOnAddPurposeSubtitleLanguageButton();
 		}
-		oidcClientPage.enterPurposeSubtitleText(updatedSubtitle);
+		oidcClientPage.enterPurposeSubtitleText(updatedPurposeSubtitle);
 
 		assertTrue(oidcClientPage.isOidcEditSubmitButtonEnabled(), GlobalConstants.isEditOidcSubmitEnabledAfterChanges);
 		oidcClientPage.clickOnOidcEditSubmitButton();
 		assertTrue(oidcClientPage.isModifiedSuccessfullTextMessageDisplayed(),
 				GlobalConstants.isOidcModifiedSuccessfullyDisplayed);
 		oidcClientPage.clickConfirmationGoBackButton();
-		filterListByClientName(oidcClientPage, enhancedOidcClientName);
-		assertTrue(oidcClientPage.getFirstOidcClientRowName().contains(enhancedOidcClientName),
+		oidcClientPage.filterListByClientName(enhancedOidcClientName);
+		assertTrue(oidcClientPage.isFirstOidcClientRowNameExact(enhancedOidcClientName),
+				GlobalConstants.isEditOidcPurposeTypeSaved);
+
+		oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, enhancedOidcClientName);
+		oidcClientPage.clickOnAdditionalInformationSectionHeader();
+		assertTrue(oidcClientPage.getPurposeTypeDropdownPlaceholder().equalsIgnoreCase(OidcClientPage.OIDC_PURPOSE_TYPE_VERIFY),
+				GlobalConstants.isEditOidcPurposeTypeSaved);
+		assertTrue(oidcClientPage.getPurposeTitleTextValue().equals(updatedPurposeTitle),
+				GlobalConstants.isEditOidcPurposeTypeSaved);
+		assertTrue(oidcClientPage.getPurposeSubtitleTextValue().equals(updatedPurposeSubtitle),
 				GlobalConstants.isEditOidcPurposeTypeSaved);
 	}
 
-	@Test(priority = 6, description = "Scenario 4 and 5: Partner updates Consent Expiry and Forgot Password / Sign Up Banner toggles", dependsOnMethods = "editOidcPurposeTypeChange")
+	@Test(priority = 6, description = "Scenario 4 and 5: Partner updates Consent Expiry and Forgot Password / Sign Up Banner toggles", dependsOnMethods = "createOidcClientsForEdit")
 	public void editOidcConsentExpiryAndToggles() {
-		OidcClientPage oidcClientPage = openEditOidcClientForm(enhancedOidcClientName);
+		OidcClientPage oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, enhancedOidcClientName);
 		oidcClientPage.clickOnAdditionalInformationSectionHeader();
 
 		oidcClientPage.enterConsentExpiryDuration("20");
@@ -186,24 +207,33 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 		boolean signUpWasOn = oidcClientPage.isSignUpBannerToggleOn();
 		oidcClientPage.clickOnForgotPasswordBannerToggle();
 		oidcClientPage.clickOnSignUpBannerToggle();
-		assertTrue(oidcClientPage.isForgotPasswordBannerToggleOn() != forgotWasOn,
-				GlobalConstants.isEditOidcForgotPasswordToggleChanged);
-		assertTrue(oidcClientPage.isSignUpBannerToggleOn() != signUpWasOn,
-				GlobalConstants.isEditOidcSignUpBannerToggleChanged);
+		boolean forgotAfterToggle = oidcClientPage.isForgotPasswordBannerToggleOn();
+		boolean signUpAfterToggle = oidcClientPage.isSignUpBannerToggleOn();
+		assertTrue(forgotAfterToggle != forgotWasOn, GlobalConstants.isEditOidcForgotPasswordToggleChanged);
+		assertTrue(signUpAfterToggle != signUpWasOn, GlobalConstants.isEditOidcSignUpBannerToggleChanged);
 
 		assertTrue(oidcClientPage.isOidcEditSubmitButtonEnabled(), GlobalConstants.isEditOidcSubmitEnabledAfterChanges);
 		oidcClientPage.clickOnOidcEditSubmitButton();
 		assertTrue(oidcClientPage.isModifiedSuccessfullTextMessageDisplayed(),
 				GlobalConstants.isOidcModifiedSuccessfullyDisplayed);
 		oidcClientPage.clickConfirmationGoBackButton();
-		filterListByClientName(oidcClientPage, enhancedOidcClientName);
-		assertTrue(oidcClientPage.getFirstOidcClientRowName().contains(enhancedOidcClientName),
+		oidcClientPage.filterListByClientName(enhancedOidcClientName);
+		assertTrue(oidcClientPage.isFirstOidcClientRowNameExact(enhancedOidcClientName),
+				GlobalConstants.isEditOidcConsentAndTogglesSaved);
+
+		oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, enhancedOidcClientName);
+		oidcClientPage.clickOnAdditionalInformationSectionHeader();
+		assertTrue(oidcClientPage.getConsentExpiryValue().equals("25"),
+				GlobalConstants.isEditOidcConsentAndTogglesSaved);
+		assertTrue(oidcClientPage.isForgotPasswordBannerToggleOn() == forgotAfterToggle,
+				GlobalConstants.isEditOidcConsentAndTogglesSaved);
+		assertTrue(oidcClientPage.isSignUpBannerToggleOn() == signUpAfterToggle,
 				GlobalConstants.isEditOidcConsentAndTogglesSaved);
 	}
 
-	@Test(priority = 7, description = "Scenario 6 and 7: Non-editable fields stay read-only; invalid Logo/Redirect URI show inline errors", dependsOnMethods = "editOidcConsentExpiryAndToggles")
+	@Test(priority = 7, description = "Scenario 6 and 7: Non-editable fields stay read-only; invalid Logo/Redirect URI show inline errors", dependsOnMethods = "createOidcClientsForEdit")
 	public void editOidcReadOnlyAndInvalidUriValidation() {
-		OidcClientPage oidcClientPage = openEditOidcClientForm(enhancedOidcClientName);
+		OidcClientPage oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, enhancedOidcClientName);
 
 		assertTrue(oidcClientPage.isEditOidcPartnerIdDisabled(), GlobalConstants.isEditOidcPartnerIdReadOnly);
 		assertTrue(oidcClientPage.isEditOidcPublicKeyReadOnly(), GlobalConstants.isEditOidcPublicKeyReadOnly);
@@ -216,13 +246,13 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 		oidcClientPage.enterEditOidcRedirectUri(GlobalConstants.INVALID_DATA);
 		assertTrue(oidcClientPage.isEditOidcInvalidRedirectUrlErrorDisplayed(),
 				GlobalConstants.isEditOidcInvalidRedirectUriErrorDisplayed);
-		assertFalse(oidcClientPage.isOidcEditSubmitButtonEnabled(),
+		assertTrue(oidcClientPage.isOidcEditSubmitButtonDisabled(),
 				GlobalConstants.isEditOidcSubmitDisabledOnInvalidUri);
 	}
 
-	@Test(priority = 8, description = "Scenario 8: Partner leaves optional Additional Information blank and submits successfully", dependsOnMethods = "editOidcReadOnlyAndInvalidUriValidation")
+	@Test(priority = 8, description = "Scenario 8: Partner leaves optional Additional Information blank and submits successfully", dependsOnMethods = "createOidcClientsForEdit")
 	public void editOidcBlankOptionalFields() {
-		OidcClientPage oidcClientPage = openEditOidcClientForm(blankOptionalOidcClientName);
+		OidcClientPage oidcClientPage = OidcClientPage.openEditOidcClientForm(driver, blankOptionalOidcClientName);
 
 		String blankUpdatedName = blankOptionalOidcClientName + "Upd";
 		oidcClientPage.enterEditOidcClientName(blankUpdatedName);
@@ -235,11 +265,35 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 				GlobalConstants.isOidcModifiedSuccessfullyDisplayed);
 		oidcClientPage.clickConfirmationGoBackButton();
 
-		filterListByClientName(oidcClientPage, blankUpdatedName);
-		assertTrue(oidcClientPage.getFirstOidcClientRowName().contains(blankUpdatedName),
+		oidcClientPage.filterListByClientName(blankUpdatedName);
+		assertTrue(oidcClientPage.isFirstOidcClientRowNameExact(blankUpdatedName),
 				GlobalConstants.isEditOidcBlankOptionalSaved);
 		assertTrue(oidcClientPage.getFirstOidcClientRowStatus().equalsIgnoreCase(GlobalConstants.PARTNER_STATUS_ACTIVE),
 				GlobalConstants.isEditOidcClientRemainsActive);
+		blankOptionalOidcClientName = blankUpdatedName;
+	}
+
+	@Test(priority = 9, description = "Deactivate OIDC clients created by this class", alwaysRun = true)
+	public void cleanupCreatedOidcClients() {
+		deactivateIfPresent(enhancedOidcClientName);
+		deactivateIfPresent(multilingualOidcClientName);
+		deactivateIfPresent(blankOptionalOidcClientName);
+	}
+
+	private void deactivateIfPresent(String oidcClientName) {
+		if (oidcClientName == null || oidcClientName.isBlank()) {
+			return;
+		}
+		try {
+			OidcClientPage oidcClientPage = OidcClientPage.loginAsAuthPartner(driver)
+					.clickOnAuthenticationServicesTitle();
+			oidcClientPage.filterListByClientName(oidcClientName);
+			if (oidcClientName.equalsIgnoreCase(oidcClientPage.getFirstOidcClientRowName())) {
+				oidcClientPage.deactivateFilteredOidcClient();
+			}
+		} catch (RuntimeException ignored) {
+			// Best-effort cleanup so leftover clients do not accumulate across reruns.
+		}
 	}
 
 	private void fillMandatoryFields(OidcClientPage oidcClientPage, String oidcClientName) {
@@ -257,45 +311,9 @@ public class OidcClientEditEnhancementsTest extends BaseClass {
 		assertTrue(oidcClientPage.isOidcSubmittedSuccessfullyDisplayed(),
 				GlobalConstants.isOidcSubmittedSuccessfullyDisplayed);
 		oidcClientPage.clickConfirmationGoBackButton();
-		filterListByClientName(oidcClientPage, oidcClientName);
-		assertTrue(oidcClientPage.getFirstOidcClientRowName().contains(oidcClientName),
+		oidcClientPage.filterListByClientName(oidcClientName);
+		assertTrue(oidcClientPage.isFirstOidcClientRowNameExact(oidcClientName),
 				GlobalConstants.isNewOidcClientNameAtTopOfList);
-	}
-
-	private OidcClientPage openCreateOidcClientForm() {
-		loginAsAuthPartner();
-		OidcClientPage oidcClientPage = dashboardPage.clickOnAuthenticationServicesTitle();
-		assertTrue(oidcClientPage.isOidcClientTabDisplayed(), GlobalConstants.isOidcClientTabDisplayed);
-		oidcClientPage.clickOnCreateOidcClientButton();
-		return oidcClientPage;
-	}
-
-	private OidcClientPage openEditOidcClientForm(String oidcClientName) {
-		loginAsAuthPartner();
-		OidcClientPage oidcClientPage = dashboardPage.clickOnAuthenticationServicesTitle();
-		assertTrue(oidcClientPage.isOidcClientTabDisplayed(), GlobalConstants.isOidcClientTabDisplayed);
-		filterListByClientName(oidcClientPage, oidcClientName);
-		oidcClientPage.clickOidcDetailsElipsisButton();
-		assertTrue(oidcClientPage.isOidcEditButtonDisplayed(), GlobalConstants.isOidcEditButtonDisplayed);
-		oidcClientPage.clickOnOidcEditButton();
-		return oidcClientPage;
-	}
-
-	private void filterListByClientName(OidcClientPage oidcClientPage, String oidcClientName) {
-		oidcClientPage.getFirstOidcClientRowName();
-		oidcClientPage.clickOnFilterButton();
-		oidcClientPage.selectOidcClientNameInFilter(oidcClientName);
-		assertTrue(oidcClientPage.waitForFirstOidcClientRowName(oidcClientName),
-				GlobalConstants.isOidcClientListFilteredByClientName);
-	}
-
-	private void loginAsAuthPartner() {
-		dashboardPage = new DashboardPage(driver);
-		dashboardPage.clickOnProfileDropdown();
-		loginPage = dashboardPage.clickOnLogoutButton();
-		loginPage.enterUserName(GlobalConstants.AUTH_PARTNER_ID);
-		loginPage.enterPassword(GlobalConstants.PARTNER_PASSWORD);
-		loginPage.clickOnLoginButton();
 	}
 
 }

@@ -8,7 +8,6 @@ import org.testng.annotations.Test;
 import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
 import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
 import io.mosip.testrig.pmpuiv2.pages.DashboardPage;
-import io.mosip.testrig.pmpuiv2.pages.LoginPage;
 import io.mosip.testrig.pmpuiv2.pages.OidcClientPage;
 import io.mosip.testrig.pmpuiv2.utility.BaseClass;
 import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
@@ -17,7 +16,6 @@ import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 public class OidcClientMultilingualFieldsTest extends BaseClass {
 
 	private DashboardPage dashboardPage;
-	private LoginPage loginPage;
 
 	@Test(priority = 1, description = "Verify login and Authentication Services card on the PMS home screen")
 	public void loginAndDashboardChecks() {
@@ -432,29 +430,17 @@ public class OidcClientMultilingualFieldsTest extends BaseClass {
 	}
 
 	private OidcClientPage openCreateOidcClientForm() {
-		loginAsAuthPartner();
-
-		OidcClientPage oidcClientPage = dashboardPage.clickOnAuthenticationServicesTitle();
-		assertTrue(oidcClientPage.isOidcClientTabDisplayed(), GlobalConstants.isOidcClientTabDisplayed);
-		oidcClientPage.clickOnCreateOidcClientButton();
-		return oidcClientPage;
+		return OidcClientPage.openCreateOidcClientForm(driver);
 	}
 
 	private void filterListByClientName(OidcClientPage oidcClientPage, String oidcClientName) {
-		oidcClientPage.getFirstOidcClientRowName();
-		oidcClientPage.clickOnFilterButton();
-		oidcClientPage.selectOidcClientNameInFilter(oidcClientName);
-		assertTrue(oidcClientPage.waitForFirstOidcClientRowName(oidcClientName),
+		oidcClientPage.filterListByClientName(oidcClientName);
+		assertTrue(oidcClientPage.isFirstOidcClientRowNameExact(oidcClientName),
 				GlobalConstants.isOidcClientListFilteredByClientName);
 	}
 
 	private void loginAsAuthPartner() {
-		dashboardPage = new DashboardPage(driver);
-		dashboardPage.clickOnProfileDropdown();
-		loginPage = dashboardPage.clickOnLogoutButton();
-		loginPage.enterUserName(GlobalConstants.AUTH_PARTNER_ID);
-		loginPage.enterPassword(GlobalConstants.PARTNER_PASSWORD);
-		loginPage.clickOnLoginButton();
+		dashboardPage = OidcClientPage.loginAsAuthPartner(driver);
 	}
 
 }
