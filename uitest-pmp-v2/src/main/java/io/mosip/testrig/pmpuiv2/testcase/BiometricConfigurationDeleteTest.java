@@ -29,8 +29,7 @@ public class BiometricConfigurationDeleteTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 
 		biometricConfigurationPage.clickOnCreateBiometricConfigurationButton();
 		assertTrue(biometricConfigurationPage.isCreateBiometricConfigurationFormDisplayed(),
@@ -62,8 +61,7 @@ public class BiometricConfigurationDeleteTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 		filterConfigurationByName(configNameToDelete);
 
 		assertTrue(biometricConfigurationPage.isFirstRowActionMenuDisplayed(),
@@ -90,8 +88,7 @@ public class BiometricConfigurationDeleteTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 		filterConfigurationByName(configNameToDelete);
 
 		assertTrue(biometricConfigurationPage.isConfigurationNamePresentInList(configNameToDelete),
@@ -114,14 +111,6 @@ public class BiometricConfigurationDeleteTest extends BaseClass {
 				GlobalConstants.isBiometricConfigurationDeletedFromList);
 	}
 
-	private void openBiometricConfigurationList() {
-		assertTrue(biometricConfigurationPage.isBiometricConfigurationDashboardCardDisplayed(),
-				GlobalConstants.isBiometricConfigurationDashboardCardDisplayed);
-		biometricConfigurationPage.clickOnBiometricConfigurationDashboardCard();
-		assertTrue(biometricConfigurationPage.isBiometricConfigurationListPageDisplayed(),
-				GlobalConstants.isBiometricConfigurationListPageDisplayed);
-	}
-
 	private void filterConfigurationByName(String configName) {
 		assertTrue(biometricConfigurationPage.isFilterButtonDisplayed(),
 				GlobalConstants.isBiometricConfigurationFilterButtonDisplayed);
@@ -134,11 +123,4 @@ public class BiometricConfigurationDeleteTest extends BaseClass {
 				"Filter by configuration name should return the target config");
 	}
 
-	private void handleTermsAndCondition() {
-		if (dashboardPage.isTermsAndConditionsPopupDisplayedQuick()) {
-			dashboardPage.clickOnCheckbox();
-			assertTrue(dashboardPage.isProceedButtonDisplayed(), GlobalConstants.isProceedButtonDisplayed);
-			dashboardPage.clickOnProceedButton();
-		}
-	}
 }

@@ -258,11 +258,9 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 	public boolean isDefaultManualAdjudicationPartnerDisplayed() {
 		By partnerTypeButton = By.id("create_partner_partner_type_dropdown_btn");
 		try {
-			new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> LocalizedText.matches(
+			new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> LocalizedText.matchesCurrentLanguage(
 					d.findElement(partnerTypeButton).getText(),
-					"Manual Adjudication Partner",
-					"Partenaire d'arbitrage manuel",
-					"شريك التحكيم اليدوي"));
+					"MANUAL_ADJUDICATION_PARTNER_TYPE"));
 			return true;
 		} catch (TimeoutException notDefault) {
 			return false;
@@ -278,20 +276,11 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 	}
 
 	public boolean isOnlineVerificationPartnerOptionDisplayed() {
-		return isElementDisplayed(onlineVerificationPartnerOption)
-				|| isElementDisplayedQuick(
-						By.xpath("//button[contains(@id,'create_partner_partner_type_option') and contains(normalize-space(),'Online Verification')]"),
-						INLINE_VALIDATION_TIMEOUT);
+		return isElementDisplayed(onlineVerificationPartnerOption);
 	}
 
 	public void clickOnOnlineVerificationPartnerOption() {
-		if (isElementDisplayed(onlineVerificationPartnerOption)) {
-			clickOnElement(onlineVerificationPartnerOption);
-		} else {
-			By option = By.xpath(
-					"//button[contains(@id,'create_partner_partner_type_option') and contains(normalize-space(),'Online Verification')]");
-			click(option);
-		}
+		clickOnElement(onlineVerificationPartnerOption);
 	}
 
 	public String getSelectedPartnerTypeText() {
@@ -499,10 +488,8 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 	}
 
 	public boolean isEmailAddressIsAlreadyRegisteredErrorDisplayed() {
-		return isElementDisplayed(createPartnerErrorMessage) && LocalizedText.matches(getEmailAlreadyRegisteredErrorText(),
-				"The provided email address is already registered. Please provide a different email address.",
-				"L’adresse e-mail fournie est déjà enregistrée. Veuillez fournir une autre adresse e-mail.",
-				"عنوان البريد الإلكتروني المقدم مسجل بالفعل. يرجى تقديم عنوان بريد إلكتروني آخر.");
+		return isElementDisplayed(createPartnerErrorMessage) && LocalizedText.matchesCurrentLanguage(
+				getEmailAlreadyRegisteredErrorText(), "EMAIL_ALREADY_REGISTERED_ERROR");
 	}
 
 	public void clickOnErrorMessageCloseButton() {
@@ -514,10 +501,8 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 	}
 
 	public boolean isUsernameAlreadyExistErrorDisplayed() {
-		return isElementDisplayed(createPartnerErrorMessage) && LocalizedText.matches(getUsernameAlreadyExistErrorText(),
-				"Username already exists. Enter a different username",
-				"Le nom d’utilisateur existe déjà. Entrez un autre nom d’utilisateur",
-				"اسم المستخدم موجود بالفعل. أدخل اسم مستخدم مختلفًا");
+		return isElementDisplayed(createPartnerErrorMessage) && LocalizedText.matchesCurrentLanguage(
+				getUsernameAlreadyExistErrorText(), "USERNAME_ALREADY_EXISTS_ERROR");
 	}
 
 	public void clickOnPartnerOragnizationInfoButton() {
@@ -649,13 +634,9 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 	}
 
 	public void clickUploadCertActionForPartner(String partnerId) {
-		By directButton = By.xpath("//tr[./td[normalize-space()=" + xpathLiteral(partnerId) + "]]//p[contains(@id,'upload_cert')]");
-		if (isDisplayed(directButton)) {
-			click(directButton);
-		} else {
-			click(By.xpath(
-					"//tr[./td[normalize-space()=" + xpathLiteral(partnerId) + "]]//p[contains(text(),'Upload Certificate')]"));
-		}
+		By uploadButton = By.xpath("//tr[./td[normalize-space()=" + xpathLiteral(partnerId)
+				+ "]]//*[@id='partner_upload_certificate_btn']");
+		click(uploadButton);
 	}
 
 	public void clickOnListOfPartnerButton() {
@@ -762,9 +743,7 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 	}
 
 	public boolean isViewPartnerDetailsPageDisplayed() {
-		return isElementDisplayedQuick(By.xpath("//h1[normalize-space()='View Partner Details']"),
-				Duration.ofSeconds(10))
-				|| isElementDisplayedQuick(By.id("view_partner_details_partner_id"), Duration.ofSeconds(5));
+		return isElementDisplayedQuick(By.id("view_partner_details_partner_id"), Duration.ofSeconds(10));
 	}
 
 	public boolean isViewPartnerIdDisplayed() {
@@ -772,12 +751,7 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 	}
 
 	public String getViewPartnerIdText() {
-		String text = getTextFromLocator(By.id("view_partner_details_partner_id")).trim();
-		String prefix = "Partner ID:";
-		if (text.regionMatches(true, 0, prefix, 0, prefix.length())) {
-			return text.substring(prefix.length()).trim();
-		}
-		return text;
+		return getTextFromLocator(By.cssSelector("#view_partner_details_partner_id span")).trim();
 	}
 
 	public boolean isViewPartnerStatusDisplayed() {
@@ -802,8 +776,8 @@ public class ManualAdjudicationPartnerPage extends BasePage {
 			return false;
 		}
 		String compact = partnerType.replace("_", "").replace(" ", "").toLowerCase();
-		return "manualadjudication".equals(compact) || LocalizedText.matches(partnerType,
-				"Manual Adjudication Partner", "Partenaire d'arbitrage manuel", "شريك التحكيم اليدوي");
+		return "manualadjudication".equals(compact) || LocalizedText.matchesCurrentLanguage(partnerType,
+				"MANUAL_ADJUDICATION_PARTNER_TYPE");
 	}
 
 	public boolean isViewOrganisationNameDisplayed() {

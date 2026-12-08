@@ -34,14 +34,7 @@ public class BiometricConfigurationTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-
-		assertTrue(biometricConfigurationPage.isBiometricConfigurationDashboardCardDisplayed(),
-				GlobalConstants.isBiometricConfigurationDashboardCardDisplayed);
-		biometricConfigurationPage.clickOnBiometricConfigurationDashboardCard();
-
-		assertTrue(biometricConfigurationPage.isBiometricConfigurationListPageDisplayed(),
-				GlobalConstants.isBiometricConfigurationListPageDisplayed);
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 		biometricConfigurationPage.clickOnCreateBiometricConfigurationButton();
 
 		assertTrue(biometricConfigurationPage.isCreateBiometricConfigurationFormDisplayed(),
@@ -76,11 +69,4 @@ public class BiometricConfigurationTest extends BaseClass {
 				"Created biometric configuration should appear in the list");
 	}
 
-	private void handleTermsAndCondition() {
-		if (dashboardPage.isTermsAndConditionsPopupDisplayedQuick()) {
-			dashboardPage.clickOnCheckbox();
-			assertTrue(dashboardPage.isProceedButtonDisplayed(), GlobalConstants.isProceedButtonDisplayed);
-			dashboardPage.clickOnProceedButton();
-		}
-	}
 }

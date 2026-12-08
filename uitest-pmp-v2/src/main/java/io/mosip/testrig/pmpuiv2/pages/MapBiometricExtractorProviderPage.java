@@ -68,10 +68,8 @@ public class MapBiometricExtractorProviderPage extends BasePage {
 	}
 
 	public boolean isMapBiometricPageTitleDisplayed() {
-		return isElementDisplayed(pageTitle) && LocalizedText.matches(getPageTitleText(),
-				"Map Biometric Extractor Provider",
-				"Associer le fournisseur d'extracteur biométrique",
-				"ربط مزود مستخرج القياسات الحيوية");
+		return isElementDisplayed(pageTitle) && LocalizedText.matchesCurrentLanguage(getPageTitleText(),
+				"MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE");
 	}
 
 	public String getPageTitleText() {

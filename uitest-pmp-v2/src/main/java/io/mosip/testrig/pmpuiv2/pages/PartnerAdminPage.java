@@ -651,8 +651,8 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public void clickOnActionsButtonForPartner(String partnerId) {
-		click(By.xpath("//tr[./td[1][normalize-space()='" + partnerId
-				+ "']]//button[starts-with(@id,'partner_list_view')]"));
+		click(By.xpath("//tr[./td[1][normalize-space()=" + xpathLiteral(partnerId)
+				+ "]]//button[starts-with(@id,'partner_list_view')]"));
 	}
 
 	public void clickOnActionsButtonInActivatedPartner() {

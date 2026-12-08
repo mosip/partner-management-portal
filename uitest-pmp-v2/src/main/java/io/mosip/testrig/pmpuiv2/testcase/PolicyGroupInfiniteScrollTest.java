@@ -17,6 +17,7 @@ public class PolicyGroupInfiniteScrollTest extends BaseClass {
 
 	private static final int FIRST_PAGE_SIZE = 5;
 	private static final int POLICY_GROUP_COUNT = 6;
+	private static String policyGroupSuffix;
 
 	private DashboardPage dashboardPage;
 	private PoliciesPage policiesPage;
@@ -27,6 +28,7 @@ public class PolicyGroupInfiniteScrollTest extends BaseClass {
 	public void createPolicyGroupsForInfiniteScroll() {
 		dashboardPage = new DashboardPage(driver);
 		policyGroupPage = new PolicyGroupPage(driver);
+		policyGroupSuffix = data;
 
 		dashboardPage.clickOnPolicyButton();
 		for (int index = 1; index <= POLICY_GROUP_COUNT; index++) {
@@ -91,6 +93,9 @@ public class PolicyGroupInfiniteScrollTest extends BaseClass {
 	}
 
 	private static String policyGroupName(int index) {
-		return String.format("scrollpg%02d", index);
+		if (policyGroupSuffix == null || policyGroupSuffix.isBlank()) {
+			throw new IllegalStateException("Policy group fixture suffix has not been initialized");
+		}
+		return String.format("scrollpg%s%02d", policyGroupSuffix, index);
 	}
 }

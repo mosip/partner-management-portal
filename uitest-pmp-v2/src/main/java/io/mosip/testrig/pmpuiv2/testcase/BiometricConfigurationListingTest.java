@@ -4,6 +4,7 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import org.testng.annotations.Test;
@@ -13,7 +14,7 @@ import io.mosip.testrig.pmpuiv2.pages.DashboardPage;
 import io.mosip.testrig.pmpuiv2.utility.BaseClass;
 import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 
-@Test(dependsOnGroups = { "BiometricConfigurationTest" }, groups = { "BiometricConfigurationListingTest" })
+@Test(groups = { "BiometricConfigurationListingTest" })
 public class BiometricConfigurationListingTest extends BaseClass {
 
 	private DashboardPage dashboardPage;
@@ -31,20 +32,12 @@ public class BiometricConfigurationListingTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
+		createListingFixture();
 
 		assertTrue(biometricConfigurationPage.isListingTableDisplayed(),
 				GlobalConstants.isBiometricConfigurationListingTableDisplayed);
-		assertTrue(biometricConfigurationPage.isConfigNameColumnDisplayed(),
-				GlobalConstants.isBiometricConfigurationListingColumnsDisplayed);
-		assertTrue(biometricConfigurationPage.isProviderNameColumnDisplayed(),
-				GlobalConstants.isBiometricConfigurationListingColumnsDisplayed);
-		assertTrue(biometricConfigurationPage.isProviderVersionColumnDisplayed(),
-				GlobalConstants.isBiometricConfigurationListingColumnsDisplayed);
-		assertTrue(biometricConfigurationPage.isModalityColumnDisplayed(),
-				GlobalConstants.isBiometricConfigurationListingColumnsDisplayed);
-		assertTrue(biometricConfigurationPage.isCreationDateColumnDisplayed(),
+		assertTrue(biometricConfigurationPage.areListingTableColumnsDisplayed(),
 				GlobalConstants.isBiometricConfigurationListingColumnsDisplayed);
 		assertTrue(biometricConfigurationPage.isCreateButtonTopDisplayed(),
 				"Create Configuration button should be at top-right when configurations exist");
@@ -52,16 +45,17 @@ public class BiometricConfigurationListingTest extends BaseClass {
 				GlobalConstants.isBiometricConfigurationFilterButtonDisplayed);
 
 		biometricConfigurationPage.clickOnSortAsc("configName");
+		assertTrue(biometricConfigurationPage.waitForConfigurationNamesSorted(true),
+				"Configuration list should finish re-rendering in ascending name order");
 		List<String> sortedNames = biometricConfigurationPage.getVisibleConfigurationNames();
 		List<String> expectedOrder = new ArrayList<>(sortedNames);
-		expectedOrder.sort(String.CASE_INSENSITIVE_ORDER);
+		expectedOrder.sort(Comparator.naturalOrder());
 		assertEquals(sortedNames, expectedOrder,
 				"Configuration names should be ascending after sorting by name");
 		biometricConfigurationPage.clickOnSortDesc("createdDateTime");
 		assertTrue(biometricConfigurationPage.isListingTableDisplayed(),
 				"Listing table should remain available after sort interaction");
 
-		existingConfigName = BiometricConfigurationTest.getCreatedConfigurationName();
 		biometricConfigurationPage.filterByConfigurationName(existingConfigName);
 		assertEquals(biometricConfigurationPage.getFirstRowConfigurationName(), existingConfigName,
 				"Listing should show the configuration created by this suite");
@@ -73,8 +67,7 @@ public class BiometricConfigurationListingTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 
 		assertTrue(biometricConfigurationPage.isFilterButtonDisplayed(),
 				GlobalConstants.isBiometricConfigurationFilterButtonDisplayed);
@@ -108,8 +101,7 @@ public class BiometricConfigurationListingTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 
 		biometricConfigurationPage.clickOnFilterButton();
 		biometricConfigurationPage.enterConfigurationNameInFilter(existingConfigName);
@@ -137,19 +129,22 @@ public class BiometricConfigurationListingTest extends BaseClass {
 				GlobalConstants.isBiometricConfigurationListPageDisplayed);
 	}
 
-	private void openBiometricConfigurationList() {
-		assertTrue(biometricConfigurationPage.isBiometricConfigurationDashboardCardDisplayed(),
-				GlobalConstants.isBiometricConfigurationDashboardCardDisplayed);
-		biometricConfigurationPage.clickOnBiometricConfigurationDashboardCard();
-		assertTrue(biometricConfigurationPage.isBiometricConfigurationListPageDisplayed(),
-				GlobalConstants.isBiometricConfigurationListPageDisplayed);
-	}
-
-	private void handleTermsAndCondition() {
-		if (dashboardPage.isTermsAndConditionsPopupDisplayedQuick()) {
-			dashboardPage.clickOnCheckbox();
-			assertTrue(dashboardPage.isProceedButtonDisplayed(), GlobalConstants.isProceedButtonDisplayed);
-			dashboardPage.clickOnProceedButton();
-		}
+	private void createListingFixture() {
+		existingConfigName = "biolist" + data;
+		biometricConfigurationPage.clickOnCreateBiometricConfigurationButton();
+		biometricConfigurationPage.enterConfigurationName(existingConfigName);
+		biometricConfigurationPage.enterProviderName(GlobalConstants.BIOMETRIC_CONFIGURATION_PROVIDER_NAME);
+		biometricConfigurationPage.enterProviderVersion(GlobalConstants.BIOMETRIC_CONFIGURATION_PROVIDER_VERSION);
+		biometricConfigurationPage.selectBiometricModality(GlobalConstants.BIOMETRIC_CONFIGURATION_MODALITY_FACE);
+		biometricConfigurationPage.selectCredentialDataFormatRawData();
+		biometricConfigurationPage.selectFirstAttributeNameIfNeeded();
+		assertTrue(biometricConfigurationPage.isSubmitButtonEnabled(),
+				"Listing fixture should be valid before submission");
+		biometricConfigurationPage.clickOnSubmitButton();
+		assertTrue(biometricConfigurationPage.isBiometricConfigurationCreatedSuccessfully(),
+				GlobalConstants.isBiometricConfigurationCreatedSuccessfully);
+		biometricConfigurationPage.clickOnSuccessGoBackButton();
+		assertTrue(biometricConfigurationPage.isConfigurationNamePresentInList(existingConfigName),
+				"Listing test fixture should appear in the configuration list");
 	}
 }

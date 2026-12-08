@@ -683,10 +683,7 @@ public class PartnerCertificatePage extends BasePage {
 	}
 
 	private boolean isExistingTrustCertificateMessage(String errorText) {
-		return LocalizedText.matches(errorText,
-				"The certificate already exists. Please upload another certificate",
-				"Le certificat existe déjà. Veuillez télécharger un autre certificat.",
-				"الشهادة موجودة بالفعل. يرجى تحميل شهادة أخرى");
+		return LocalizedText.matchesCurrentLanguage(errorText, "TRUST_CERTIFICATE_ALREADY_EXISTS_ERROR");
 	}
 
 	private void confirmLeaveUploadPageIfShown() {

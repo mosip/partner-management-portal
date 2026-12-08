@@ -1,14 +1,8 @@
 package io.mosip.testrig.pmpuiv2.testcase;
 
-import java.time.Duration;
-
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.Test;
 
 import io.mosip.testrig.pmpuiv2.pages.DashboardPage;
@@ -83,29 +77,14 @@ public class PartnerDeactivatedPortalTest extends BaseClass {
 
 		policiesPage.clickOnRequestPolicyButton();
 		policiesPage.selectPartnerIdDropdown();
-		policiesPage.click(By.id("request_policies_policy_name_dropdown_btn"));
-		By policyOption = By.cssSelector("button[id^='request_policies_policy_name_option']");
-		boolean policyListed;
-		try {
-			new WebDriverWait(driver, Duration.ofSeconds(10))
-					.until(ExpectedConditions.visibilityOfElementLocated(policyOption));
-			policyListed = true;
-		} catch (TimeoutException noPolicyListed) {
-			policyListed = false;
-		}
-		if (policyListed) {
-			policiesPage.click(policyOption);
-			policiesPage.enterComments(GlobalConstants.DEFAULT_POLICY);
-			policiesPage.clickSubmitButton();
+		policiesPage.selectPolicyNameDropdown(GlobalConstants.DEFAULT_POLICY);
+		policiesPage.enterComments(GlobalConstants.DEFAULT_POLICY);
+		policiesPage.clickSubmitButton();
 
-			assertFalse(policiesPage.isPolicySubmittedSuccessfullyDisplayedQuick(),
-					GlobalConstants.isPolicyRequestRejectedForDeactivatedPartner);
-			assertTrue(policiesPage.isRequestPolicyErrorMessageDisplayed(),
-					GlobalConstants.isPolicyRequestErrorShownForDeactivatedPartner);
-		} else {
-			assertFalse(driver.findElement(By.id("request_policies_form_submit_btn")).isEnabled(),
-					GlobalConstants.isPolicyRequestRejectedForDeactivatedPartner);
-		}
+		assertFalse(policiesPage.isPolicySubmittedSuccessfullyDisplayedQuick(),
+				GlobalConstants.isPolicyRequestRejectedForDeactivatedPartner);
+		assertTrue(policiesPage.isRequestPolicyErrorMessageDisplayed(),
+				GlobalConstants.isPolicyRequestErrorShownForDeactivatedPartner);
 	}
 
 	private void openPartnerCertificateScreen() {

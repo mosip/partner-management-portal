@@ -154,6 +154,9 @@ public class BiometricConfigurationPage extends BasePage {
 	@FindBy(id = "action_header")
 	private WebElement actionHeader;
 
+	@FindBy(id = "no_results_found")
+	private WebElement noResultsFound;
+
 	@FindBy(id = "bio_extractor_config_list_item_1")
 	private WebElement firstListRow;
 
@@ -186,13 +189,25 @@ public class BiometricConfigurationPage extends BasePage {
 	}
 
 	public boolean isBiometricConfigurationListPageDisplayed() {
-		return isElementDisplayed(pageTitle) && LocalizedText.matches(pageTitle.getText(),
-				"Biometric Provider Configuration",
-				"Configuration du fournisseur biométrique",
-				"تهيئة مزود القياسات الحيوية",
-				"Biometric Extractor Provider Configurations",
-				"Configurations du fournisseur d'extraction biométrique",
-				"تكوينات مزود مستخرج القياسات الحيوية");
+		return isElementDisplayed(pageTitle) && LocalizedText.matchesCurrentLanguage(pageTitle.getText(),
+				"BIOMETRIC_CONFIGURATION_LIST_TITLE", "BIOMETRIC_CONFIGURATION_LIST_TITLE_ALTERNATE");
+	}
+
+	public void openListFromDashboard(DashboardPage dashboardPage) {
+		if (dashboardPage.isTermsAndConditionsPopupDisplayedQuick()) {
+			dashboardPage.clickOnCheckbox();
+			if (!dashboardPage.isProceedButtonDisplayed()) {
+				throw new IllegalStateException("Terms and Conditions proceed button was not displayed");
+			}
+			dashboardPage.clickOnProceedButton();
+		}
+		if (!isBiometricConfigurationDashboardCardDisplayed()) {
+			throw new IllegalStateException("Biometric Configuration dashboard card was not displayed");
+		}
+		clickOnBiometricConfigurationDashboardCard();
+		if (!isBiometricConfigurationListPageDisplayed()) {
+			throw new IllegalStateException("Biometric Configuration list page was not displayed");
+		}
 	}
 
 	public void clickOnCreateBiometricConfigurationButton() {
@@ -334,7 +349,9 @@ public class BiometricConfigurationPage extends BasePage {
 	}
 
 	public boolean areListingTableColumnsDisplayed() {
-		return isConfigNameColumnDisplayed();
+		return isConfigNameColumnDisplayed() && isProviderNameColumnDisplayed()
+				&& isProviderVersionColumnDisplayed() && isModalityColumnDisplayed()
+				&& isCreationDateColumnDisplayed() && isElementDisplayed(actionHeader);
 	}
 
 	public boolean isFilterButtonDisplayed() {
@@ -406,7 +423,7 @@ public class BiometricConfigurationPage extends BasePage {
 	}
 
 	public boolean isEmptyFilterResultDisplayed() {
-		return !isElementDisplayed(firstListRow);
+		return isElementDisplayed(noResultsFound);
 	}
 
 	public java.util.List<String> getVisibleConfigurationNames() {
@@ -445,6 +462,23 @@ public class BiometricConfigurationPage extends BasePage {
 
 	public void clickOnSortDesc(String headerId) {
 		clickSortIcon(headerId + "_desc_icon");
+	}
+
+	public boolean waitForConfigurationNamesSorted(boolean ascending) {
+		try {
+			return new WebDriverWait(driver, Duration.ofSeconds(10)).until(d -> {
+				java.util.List<String> actual = getVisibleConfigurationNames();
+				if (actual.isEmpty()) {
+					return false;
+				}
+				java.util.List<String> expected = new java.util.ArrayList<>(actual);
+				expected.sort(ascending ? java.util.Comparator.naturalOrder()
+						: java.util.Comparator.reverseOrder());
+				return actual.equals(expected);
+			});
+		} catch (TimeoutException e) {
+			return false;
+		}
 	}
 
 	public boolean isFirstRowActionMenuDisplayed() {
@@ -492,10 +526,6 @@ public class BiometricConfigurationPage extends BasePage {
 		return isElementDisplayed(viewAttributeName);
 	}
 
-	public void resetViewport() {
-		driver.manage().window().maximize();
-	}
-
 	public boolean isViewActionDisplayed() {
 		return isElementDisplayed(viewBtn);
 	}
@@ -520,10 +550,8 @@ public class BiometricConfigurationPage extends BasePage {
 		if (!isElementDisplayed(pageTitle)) {
 			return false;
 		}
-		return LocalizedText.matches(pageTitle.getText(),
-				"View Biometric Extractor Provider Configuration",
-				"Afficher la configuration du fournisseur d'extracteur biométrique",
-				"عرض تكوين مزود مستخرج القياسات الحيوية");
+		return LocalizedText.matchesCurrentLanguage(pageTitle.getText(),
+				"BIOMETRIC_CONFIGURATION_VIEW_TITLE");
 	}
 
 	public boolean isViewConfigurationNameDisplayed() {
@@ -551,12 +579,14 @@ public class BiometricConfigurationPage extends BasePage {
 	}
 
 	public boolean areViewConfigurationDetailsDisplayed() {
-		return isViewProviderNameDisplayed();
+		return isViewConfigurationNameDisplayed() && isViewProviderNameDisplayed()
+				&& isViewProviderVersionDisplayed() && isViewModalityDisplayed()
+				&& isViewCredentialDataFormatDisplayed() && isViewAttributeNameDisplayed()
+				&& isViewCreatedOnDisplayed() && isViewCreatedTimeDisplayed();
 	}
 
 	public boolean areAllViewConfigurationAttributesDisplayed() {
-		return isViewConfigurationNameDisplayed() && isViewProviderNameDisplayed() && isViewProviderVersionDisplayed()
-				&& isViewModalityDisplayed() && isViewCredentialDataFormatDisplayed() && isViewAttributeNameDisplayed();
+		return areViewConfigurationDetailsDisplayed();
 	}
 
 	public boolean isViewCommentDisplayed() {
@@ -595,8 +625,7 @@ public class BiometricConfigurationPage extends BasePage {
 				&& isViewModalityDisplayed() && isViewCreatedOnDisplayed() && isViewBackButtonDisplayed();
 	}
 
-	public boolean isViewPageUsableAtViewport(int width, int height) {
-		driver.manage().window().setSize(new org.openqa.selenium.Dimension(width, height));
+	public boolean isViewPageUsableAtCurrentViewport() {
 		return isViewPageLayoutStructured() && isViewProviderVersionDisplayed()
 				&& isViewCredentialDataFormatDisplayed();
 	}
@@ -638,17 +667,13 @@ public class BiometricConfigurationPage extends BasePage {
 		WebElement element = new WebDriverWait(driver, Duration.ofSeconds(10))
 				.until(ExpectedConditions.elementToBeClickable(icon));
 		new Actions(driver).moveToElement(element).click().perform();
+		new WebDriverWait(driver, Duration.ofSeconds(10)).until(d -> {
+			String fill = d.findElement(icon).findElement(By.tagName("path")).getAttribute("fill");
+			return "#1447b2".equalsIgnoreCase(fill);
+		});
 	}
 
 	private void enterInputText(WebElement input, String value) {
-		input.click();
-		((JavascriptExecutor) driver).executeScript(
-				"const input = arguments[0];"
-						+ "const value = arguments[1];"
-						+ "const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;"
-						+ "setter.call(input, value);"
-						+ "input.dispatchEvent(new Event('input', { bubbles: true }));"
-						+ "input.dispatchEvent(new Event('change', { bubbles: true }));",
-				input, value);
+		enter(input, value);
 	}
 }

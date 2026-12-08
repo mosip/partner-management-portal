@@ -322,7 +322,8 @@ public class MispPartnerPage extends BasePage {
 		ensurePolicyGroupDropdownOpen();
 		waitForPolicyGroupFirstPage();
 		WebElement search = driver.findElement(By.xpath("(//input[@id='policy_group_selector_search_input'])[1]"));
-		setReactInputValue(search, value);
+		clearTextBox(search);
+		enter(search, value);
 		By policyGroupOption = By.xpath(
 				"//ul[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
 						+ xpathLiteral(value) + "]");
@@ -330,7 +331,7 @@ public class MispPartnerPage extends BasePage {
 			new WebDriverWait(driver, Duration.ofSeconds(12))
 					.until(ExpectedConditions.visibilityOfElementLocated(policyGroupOption));
 		} catch (TimeoutException notFoundBySearch) {
-			setReactInputValue(search, "");
+			clearTextBox(search);
 			scrollPolicyGroupListUntil(policyGroupOption);
 		}
 		try {
@@ -339,15 +340,6 @@ public class MispPartnerPage extends BasePage {
 			logger.warn("Policy group not found: " + value);
 			throw new NoSuchElementException("Failed to select policy group: " + value, e);
 		}
-	}
-
-	private void setReactInputValue(WebElement input, String value) {
-		((JavascriptExecutor) driver).executeScript(
-				"const input = arguments[0]; const next = arguments[1];"
-						+ "const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;"
-						+ "setter.call(input, next);"
-						+ "input.dispatchEvent(new Event('input', { bubbles: true }));",
-				input, value);
 	}
 
 	private void scrollPolicyGroupListUntil(By policyGroupOption) {

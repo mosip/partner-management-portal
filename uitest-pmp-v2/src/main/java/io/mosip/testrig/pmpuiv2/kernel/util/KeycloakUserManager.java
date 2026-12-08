@@ -231,4 +231,14 @@ public class KeycloakUserManager extends BaseTestCaseFunc {
 		RoleRepresentation role = realm.roles().get(roleName).toRepresentation();
 		user.roles().realmLevel().add(List.of(role));
 	}
+
+	public static boolean userExists(String username) {
+		Keycloak keycloak = getKeycloakInstance();
+		try {
+			return keycloak.realm(ConfigManager.getIAMRealmId()).users().search(username, true).stream()
+					.anyMatch(user -> username.equals(user.getUsername()));
+		} finally {
+			keycloak.close();
+		}
+	}
 }

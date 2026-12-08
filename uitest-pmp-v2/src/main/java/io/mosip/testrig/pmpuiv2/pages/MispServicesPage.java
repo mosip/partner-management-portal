@@ -1279,12 +1279,9 @@ public class MispServicesPage extends BasePage {
 			LogUtil.step("No values read for column " + columnIndex + "; cannot verify sort order.");
 			return false;
 		}
-		// The service sorts case-sensitively (uppercase ids first). Accept that order or a case-insensitive one.
-		List<String> caseSensitive = new ArrayList<>(actual);
-		caseSensitive.sort(Comparator.naturalOrder());
-		List<String> caseInsensitive = new ArrayList<>(actual);
-		caseInsensitive.sort(String.CASE_INSENSITIVE_ORDER);
-		return actual.equals(caseSensitive) || actual.equals(caseInsensitive);
+		List<String> expected = new ArrayList<>(actual);
+		expected.sort(Comparator.naturalOrder());
+		return actual.equals(expected);
 	}
 
 	public boolean isTableSortedDescendingByColumn(int columnIndex) {
@@ -1293,11 +1290,9 @@ public class MispServicesPage extends BasePage {
 			LogUtil.step("No values read for column " + columnIndex + "; cannot verify sort order.");
 			return false;
 		}
-		List<String> caseSensitive = new ArrayList<>(actual);
-		caseSensitive.sort(Comparator.<String>naturalOrder().reversed());
-		List<String> caseInsensitive = new ArrayList<>(actual);
-		caseInsensitive.sort(String.CASE_INSENSITIVE_ORDER.reversed());
-		return actual.equals(caseSensitive) || actual.equals(caseInsensitive);
+		List<String> expected = new ArrayList<>(actual);
+		expected.sort(Comparator.reverseOrder());
+		return actual.equals(expected);
 	}
 
 	public boolean waitUntilTableSortedAscendingByColumn(int columnIndex) {

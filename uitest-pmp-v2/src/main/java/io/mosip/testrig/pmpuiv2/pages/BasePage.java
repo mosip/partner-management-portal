@@ -391,14 +391,8 @@ public class BasePage {
 					"#policy_group_selector_dropdown_listbox button[id^='policy_group_selector_option_button_']"))
 					.isEmpty() && d.findElements(By.id("policy_group_selector_loading_more")).isEmpty());
 		} catch (TimeoutException e) {
-			LogUtil.step("Policy group first page did not load within 15s. Continuing with the search.");
-		}
-	}
-
-	protected void refreshOnceIfNotDisplayed(By locator, Duration timeout) {
-		if (!isElementDisplayedQuick(locator, timeout)) {
-			LogUtil.step("Page still loading after " + timeout.getSeconds() + "s. Refreshing once: " + locator);
-			driver.navigate().refresh();
+			LogUtil.error("Policy group first page did not load within 15 seconds");
+			throw e;
 		}
 	}
 

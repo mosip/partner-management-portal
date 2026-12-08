@@ -77,7 +77,7 @@ public class AbisPartnerPolicyLinkingTest extends BaseClass {
 		partnerPage.clickOnUploadPartnerCertificateButton();
 		assertTrue(partnerCertificatePage.isMispPartnerCertificatePopupDisplayed(),
 				GlobalConstants.isPartnerCertificatePageDisplayed);
-		partnerCertificatePage.uploadCertificate();
+		partnerCertificatePage.uploadAuthPartnerCertificate();
 		partnerCertificatePage.clickOnSubmitButton();
 		assertTrue(partnerCertificatePage.isCertificateUploadSuccessMessageDisplayed(),
 				GlobalConstants.isCertificateUploadSuccessMessageDisplayed);
@@ -169,9 +169,9 @@ public class AbisPartnerPolicyLinkingTest extends BaseClass {
 		partnerCertificatePage.clickOnpartnerDomainSelectorDropdown();
 		partnerCertificatePage.clickOnPartnerDomainSelectorDropdownOptionAuth();
 		if (rootCertificate) {
-			partnerCertificatePage.uploadCertificateRootCa();
+			partnerCertificatePage.uploadAuthRootCa();
 		} else {
-			partnerCertificatePage.uploadCertificateSubCa();
+			partnerCertificatePage.uploadAuthSubCa();
 		}
 		assertTrue(partnerCertificatePage.submitTrustCertificateAcceptingExisting(),
 				"AUTH trust certificate was neither accepted nor reported as already present");

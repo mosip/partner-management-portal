@@ -95,8 +95,8 @@ public class LoginPage extends BasePage {
 	}
 
 	private boolean loginPageLeft(WebDriver currentDriver) {
-		String url = currentDriver.getCurrentUrl();
-		return url != null && !url.contains("openid-connect");
+		List<WebElement> profileTitles = currentDriver.findElements(By.id("header_user_profile_title"));
+		return !profileTitles.isEmpty() && profileTitles.get(0).isDisplayed();
 	}
 
 	public void selectLanguage(String kcLocale) {

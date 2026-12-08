@@ -473,8 +473,9 @@ public class PartnerPolicyMappingPage extends BasePage {
 	}
 
 	public void clickOnActionForPolicyStatus(String policyName, String status) {
-		click(By.xpath("//tr[.//td[normalize-space()='" + policyName + "'] and .//div[normalize-space()='" + status
-				+ "']]//button[starts-with(@id,'partner_list_view')]"));
+		click(By.xpath("//tr[.//td[normalize-space()=" + xpathLiteral(policyName)
+				+ "] and .//div[normalize-space()=" + xpathLiteral(status)
+				+ "]]//button[starts-with(@id,'partner_list_view')]"));
 	}
 
 	public void clickOnApproveOrRejectButton() {
@@ -949,7 +950,8 @@ public class PartnerPolicyMappingPage extends BasePage {
 
 	public void clickOnPartnerPolicyLinkingActionButton(String policyName) {
 		By actionButton = By.xpath(
-				"//td[normalize-space()='" + policyName + "']/parent::tr//button[contains(@id,'partner_list_view')]");
+				"//td[normalize-space()=" + xpathLiteral(policyName)
+						+ "]/parent::tr//button[contains(@id,'partner_list_view')]");
 		click(actionButton);
 	}
 
@@ -1208,7 +1210,8 @@ public class PartnerPolicyMappingPage extends BasePage {
 
 	public boolean isStatusDisplayedForPolicyName(String policyName, String statusText) {
 		By statusElement = By.xpath(
-				"//tr[.//td[normalize-space()='" + policyName + "']]//div[normalize-space()='" + statusText + "']");
+				"//tr[.//td[normalize-space()=" + xpathLiteral(policyName)
+						+ "]]//div[normalize-space()=" + xpathLiteral(statusText) + "]");
 		return isDisplayed(statusElement);
 	}
 

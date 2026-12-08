@@ -19,6 +19,8 @@ import io.mosip.testrig.pmpuiv2.utility.LogUtil;
 @Test(groups = "PartnerAdminCreation")
 public class PartnerAdminCreation extends BaseClass {
 
+	private static final String PARTNER_ADMIN_USERNAME = "pmpui-v2";
+
 	private DashboardPage dashboardPage;
 	private LoginPage loginPage;
 	private PartnerCertificatePage partnerCertificatePage;
@@ -34,10 +36,12 @@ public class PartnerAdminCreation extends BaseClass {
 		if (isRegistrationLinkDisplayed()) {
 			registerPartnerAdmin();
 		} else {
-			LogUtil.step("Keycloak registration link was not shown. Partner admin registration was skipped.");
+			assertTrue(KeycloakUserManager.userExists(PARTNER_ADMIN_USERNAME),
+					"Keycloak registration link was missing and the partner admin user does not already exist");
+			LogUtil.step("Registration link was not shown because the partner admin already exists in Keycloak.");
 		}
 
-		KeycloakUserManager.assignRole("pmpui-v2", "PARTNER_ADMIN");
+		KeycloakUserManager.assignRole(PARTNER_ADMIN_USERNAME, "PARTNER_ADMIN");
 
 		handleTermsAndCondition();
 
@@ -109,9 +113,9 @@ public class PartnerAdminCreation extends BaseClass {
 		registerPage = loginPage.clickRegisterButton();
 		assertTrue(loginPage.isLoginPageDisplayed(), GlobalConstants.isLoginPageDisplayed);
 
-		registerPage.enterFirstName("pmpui-v2");
+		registerPage.enterFirstName(PARTNER_ADMIN_USERNAME);
 		assertTrue(registerPage.isLastNameTextBoxDisplayed(), GlobalConstants.isLastNameTextBoxDisplayed);
-		registerPage.enterLastName("pmpui-v2");
+		registerPage.enterLastName(PARTNER_ADMIN_USERNAME);
 
 		assertTrue(registerPage.isOrganizationNameDisplayed(), GlobalConstants.isOrganizationNameDisplayed);
 		registerPage.enterOrganizationName("AABBCC");
@@ -133,7 +137,7 @@ public class PartnerAdminCreation extends BaseClass {
 		registerPage.selectNotificationLanguageDropdown();
 
 		assertTrue(registerPage.isUsernameTextBoxDisplayed(), GlobalConstants.isUsernameTextBoxDisplayed);
-		registerPage.enterUsername("pmpui-v2");
+		registerPage.enterUsername(PARTNER_ADMIN_USERNAME);
 
 		assertTrue(registerPage.isPasswordTextBoxDisplayed(), GlobalConstants.isPasswordTextBoxDisplayed);
 		registerPage.enterPassword("mosip123");

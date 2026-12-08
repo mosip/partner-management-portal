@@ -5,6 +5,7 @@ import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.testng.annotations.Test;
 
 import io.mosip.testrig.pmpuiv2.pages.BiometricConfigurationPage;
@@ -28,8 +29,7 @@ public class BiometricConfigurationViewTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 		biometricConfigurationPage.filterByConfigurationName(BiometricConfigurationTest.getCreatedConfigurationName());
 
 		assertTrue(biometricConfigurationPage.isFirstRowActionMenuDisplayed(),
@@ -138,8 +138,7 @@ public class BiometricConfigurationViewTest extends BaseClass {
 		dashboardPage = new DashboardPage(driver);
 		biometricConfigurationPage = new BiometricConfigurationPage(driver);
 
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 		openFirstConfigurationView();
 
 		assertTrue(biometricConfigurationPage.isViewPageLayoutStructured(),
@@ -164,19 +163,17 @@ public class BiometricConfigurationViewTest extends BaseClass {
 
 		openViewPageIfNeeded();
 
-		assertTrue(biometricConfigurationPage.isViewPageUsableAtViewport(1366, 768),
-				GlobalConstants.isBiometricConfigurationViewResponsive);
-		assertTrue(biometricConfigurationPage.isViewPageUsableAtViewport(768, 1024),
-				GlobalConstants.isBiometricConfigurationViewResponsive);
-		biometricConfigurationPage.resetViewport();
-	}
-
-	private void openBiometricConfigurationList() {
-		assertTrue(biometricConfigurationPage.isBiometricConfigurationDashboardCardDisplayed(),
-				GlobalConstants.isBiometricConfigurationDashboardCardDisplayed);
-		biometricConfigurationPage.clickOnBiometricConfigurationDashboardCard();
-		assertTrue(biometricConfigurationPage.isBiometricConfigurationListPageDisplayed(),
-				GlobalConstants.isBiometricConfigurationListPageDisplayed);
+		Dimension originalSize = driver.manage().window().getSize();
+		try {
+			driver.manage().window().setSize(new Dimension(1366, 768));
+			assertTrue(biometricConfigurationPage.isViewPageUsableAtCurrentViewport(),
+					GlobalConstants.isBiometricConfigurationViewResponsive);
+			driver.manage().window().setSize(new Dimension(768, 1024));
+			assertTrue(biometricConfigurationPage.isViewPageUsableAtCurrentViewport(),
+					GlobalConstants.isBiometricConfigurationViewResponsive);
+		} finally {
+			driver.manage().window().setSize(originalSize);
+		}
 	}
 
 	private void openFirstConfigurationView() {
@@ -195,16 +192,7 @@ public class BiometricConfigurationViewTest extends BaseClass {
 	}
 
 	private void openViewPageIfNeeded() {
-		handleTermsAndCondition();
-		openBiometricConfigurationList();
+		biometricConfigurationPage.openListFromDashboard(dashboardPage);
 		openFirstConfigurationView();
-	}
-
-	private void handleTermsAndCondition() {
-		if (dashboardPage.isTermsAndConditionsPopupDisplayedQuick()) {
-			dashboardPage.clickOnCheckbox();
-			assertTrue(dashboardPage.isProceedButtonDisplayed(), GlobalConstants.isProceedButtonDisplayed);
-			dashboardPage.clickOnProceedButton();
-		}
 	}
 }
