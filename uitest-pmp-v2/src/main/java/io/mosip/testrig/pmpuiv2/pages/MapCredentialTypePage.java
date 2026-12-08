@@ -265,12 +265,27 @@ public class MapCredentialTypePage extends BasePage {
 	}
 
 	public String waitUntilMapCredentialTypeActionDisabled() {
-		return new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
+		// Loading and permanently disabled both use pointer-events-none. Require the
+		// disabled state to hold so a brief eligibility-loading flash cannot pass.
+		Duration hold = Duration.ofSeconds(3);
+		final long[] disabledSinceMillis = { 0L };
+		return new WebDriverWait(driver, Duration.ofSeconds(30)).until(webDriver -> {
 			if (!isElementDisplayedQuick(mapCredentialTypeAction, ABSENCE_CHECK_TIMEOUT)) {
+				disabledSinceMillis[0] = 0L;
 				return null;
 			}
 			String className = getTextFromAttribute(mapCredentialTypeAction, GlobalConstants.CLASS);
-			return className != null && className.contains("pointer-events-none") ? "disabled" : null;
+			boolean disabled = className != null && className.contains("pointer-events-none");
+			if (!disabled) {
+				disabledSinceMillis[0] = 0L;
+				return null;
+			}
+			long now = System.currentTimeMillis();
+			if (disabledSinceMillis[0] == 0L) {
+				disabledSinceMillis[0] = now;
+				return null;
+			}
+			return now - disabledSinceMillis[0] >= hold.toMillis() ? "disabled" : null;
 		});
 	}
 

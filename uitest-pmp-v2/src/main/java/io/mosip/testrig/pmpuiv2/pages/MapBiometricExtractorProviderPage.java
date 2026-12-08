@@ -255,13 +255,28 @@ public class MapBiometricExtractorProviderPage extends BasePage {
 	}
 
 	public boolean isMapBiometricExtractorActionDisabled() {
+		// Loading and permanently disabled both use pointer-events-none. Require the
+		// disabled state to hold so a brief eligibility-loading flash cannot pass.
+		Duration hold = Duration.ofSeconds(3);
+		final long[] disabledSinceMillis = { 0L };
 		try {
-			new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
+			new WebDriverWait(driver, Duration.ofSeconds(30)).until(webDriver -> {
 				if (!isElementDisplayedQuick(mapBiometricExtractorAction, ABSENCE_CHECK_TIMEOUT)) {
+					disabledSinceMillis[0] = 0L;
 					return null;
 				}
 				String value = mapBiometricExtractorAction.getAttribute("class");
-				return value != null && value.contains("pointer-events-none") ? value : null;
+				boolean disabled = value != null && value.contains("pointer-events-none");
+				if (!disabled) {
+					disabledSinceMillis[0] = 0L;
+					return null;
+				}
+				long now = System.currentTimeMillis();
+				if (disabledSinceMillis[0] == 0L) {
+					disabledSinceMillis[0] = now;
+					return null;
+				}
+				return now - disabledSinceMillis[0] >= hold.toMillis() ? "disabled" : null;
 			});
 			return true;
 		} catch (TimeoutException timeout) {

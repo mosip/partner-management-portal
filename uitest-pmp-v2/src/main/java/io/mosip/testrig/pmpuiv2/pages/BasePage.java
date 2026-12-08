@@ -413,10 +413,16 @@ public class BasePage {
 			WaitUtil.waitForVisibility(driver, element);
 			return !element.isEnabled();
 		} catch (StaleElementReferenceException e) {
-			LogUtil.step("Element became stale while checking disabled state");
+			LogUtil.step("Element became stale while checking disabled state; retrying");
 			LogUtil.step("Page URL: " + driver.getCurrentUrl());
 			LogUtil.step("Page Title: " + driver.getTitle());
-			return true; // treat stale as disabled
+			try {
+				WaitUtil.waitForVisibility(driver, element);
+				return !element.isEnabled();
+			} catch (Exception retry) {
+				LogUtil.error("isElementDisabled retry failed: " + retry.getClass().getSimpleName());
+				return false;
+			}
 		} catch (Exception e) {
 			LogUtil.error("isElementDisabled failed: " + e.getClass().getSimpleName());
 			takeScreenshot();

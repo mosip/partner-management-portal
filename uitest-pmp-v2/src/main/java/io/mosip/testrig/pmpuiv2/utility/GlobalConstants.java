@@ -1584,7 +1584,7 @@ public class GlobalConstants {
 	public static final String PARTNER_POLICY_LINKING_TITLE = "Partner - Policy Linking";
 	public static final String MAP_BIOMETRIC_EXTRACTOR_REQUEST_COMMENT = "Map biometric extractor provider";
 	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_PAGE_OPENED = "Map Biometric Extractor Provider page is displayed";
-	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_BANNER_DISPLAYED = "Online Verification Partner mapping banner is displayed";
+	public static final String ONLINE_VERIFICATION_PARTNER_MANDATORY_MAPPING_BANNER_DISPLAYED = "Online Verification Partner mapping banner is displayed";
 	public static final String POLICY_REQUEST_BELONGS_TO_CREATED_PARTNER = "The policy request row is the partner created for this run";
 	public static final String BIOMETRIC_EXTRACTOR_CONFIGURATION_CREATED = "A Face biometric extractor configuration is created";
 	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_PARTNER_ID_DISPLAYED = "Partner ID is shown on the mapping page";
@@ -1608,10 +1608,7 @@ public class GlobalConstants {
 	public static final String POLICY_REQUESTED_SUCCESSFULLY = "Policy Requested Successfully";
 	public static final String POLICY_REQUEST_SUBMITTED_DESCRIPTION = "Your policy request has been successfully submitted and is pending approval from the admin. Approval is pending with the administrator.";
 	public static final String AUTO_POPULATED_BASED_ON_CONFIGURATION = "Auto populated based on configuration selected";
-	public static final String ALLOWED_CREDENTIAL_TYPE_AUTH = "auth";
-	public static final String ALLOWED_CREDENTIAL_TYPE_QRCODE = "qrcode";
 	public static final String MAP_CREDENTIAL_TYPE_PAGE_OPENED = "Map Credential Type page is displayed";
-	public static final String MAP_CREDENTIAL_TYPE_BANNER_DISPLAYED = "Online Verification Partner mapping banner is displayed on Map Credential Type";
 	public static final String MAP_CREDENTIAL_TYPE_PARTNER_ID_DISPLAYED = "Partner ID is shown on Map Credential Type";
 	public static final String MAP_CREDENTIAL_TYPE_PARTNER_TYPE_DISPLAYED = "Partner Type is shown on Map Credential Type";
 	public static final String MAP_CREDENTIAL_TYPE_POLICY_GROUP_DISPLAYED = "Policy Group is shown on Map Credential Type";

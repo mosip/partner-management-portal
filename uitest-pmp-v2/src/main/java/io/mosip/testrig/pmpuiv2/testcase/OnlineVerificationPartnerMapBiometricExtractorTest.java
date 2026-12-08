@@ -64,7 +64,7 @@ public class OnlineVerificationPartnerMapBiometricExtractorTest extends BaseClas
 				GlobalConstants.MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE,
 				GlobalConstants.MAP_BIOMETRIC_EXTRACTOR_PROVIDER_PAGE_OPENED);
 		assertTrue(mapPage.isMandatoryMappingBannerDisplayed(),
-				GlobalConstants.MAP_BIOMETRIC_EXTRACTOR_PROVIDER_BANNER_DISPLAYED);
+				GlobalConstants.ONLINE_VERIFICATION_PARTNER_MANDATORY_MAPPING_BANNER_DISPLAYED);
 		assertTrue(mapPage.isReadOnlyValueDisplayed(partnerId) && mapPage.isReadOnlyValueDisplayed(policyName),
 				GlobalConstants.MAP_BIOMETRIC_EXTRACTOR_PROVIDER_PARTNER_ID_DISPLAYED);
 		assertTrue(mapPage.isSaveAndProceedDisabled(),

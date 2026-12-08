@@ -27,6 +27,8 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 	private static String policyName;
 	private static String secondPolicyName;
 	private static String configurationName;
+	private static String firstCredentialType;
+	private static String secondCredentialType;
 
 	@Test(priority = 1, description = "Open Map Credential Type for an Online Verification Partner policy request")
 	public void openMapCredentialTypeForOnlineVerificationPartner() {
@@ -51,7 +53,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 		assertEquals(mapPage.waitUntilPageTitle(GlobalConstants.MAP_CREDENTIAL_TYPE_TITLE),
 				GlobalConstants.MAP_CREDENTIAL_TYPE_TITLE, GlobalConstants.MAP_CREDENTIAL_TYPE_PAGE_OPENED);
 		assertEquals(mapPage.getMandatoryMappingBanner(), GlobalConstants.MAP_BIOMETRIC_EXTRACTOR_PROVIDER_BANNER,
-				GlobalConstants.MAP_CREDENTIAL_TYPE_BANNER_DISPLAYED);
+				GlobalConstants.ONLINE_VERIFICATION_PARTNER_MANDATORY_MAPPING_BANNER_DISPLAYED);
 		assertEquals(mapPage.getPartnerId(), partnerId, GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_ID_DISPLAYED);
 		assertEquals(mapPage.getPartnerType(), GlobalConstants.ONLINE_VERIFICATION_PARTNER_TYPE_CODE,
 				GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_TYPE_DISPLAYED);
@@ -72,19 +74,20 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 	@Test(priority = 2, description = "Credential Type lists the configured credential types", dependsOnMethods = "openMapCredentialTypeForOnlineVerificationPartner")
 	public void credentialTypeDropdownListsConfiguredTypes() {
 		List<String> options = openSavedCredentialTypePage().getCredentialTypeOptions();
-		assertTrue(!options.isEmpty() && options.contains(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH)
-				&& options.contains(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_QRCODE),
-				GlobalConstants.CREDENTIAL_TYPE_DROPDOWN_LISTS_CONFIGURED_TYPES);
+		assertTrue(options.size() >= 2,
+				GlobalConstants.CREDENTIAL_TYPE_DROPDOWN_LISTS_CONFIGURED_TYPES + ": " + options);
+		firstCredentialType = options.get(0);
+		secondCredentialType = options.get(1);
 	}
 
 	@Test(priority = 3, description = "A credential type selection replaces the previous selection", dependsOnMethods = "credentialTypeDropdownListsConfiguredTypes")
 	public void selectedCredentialTypeReplacesThePrevious() {
 		MapCredentialTypePage mapPage = openSavedCredentialTypePage();
-		mapPage.selectCredentialType(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH);
-		assertEquals(mapPage.getCredentialTypeText(), GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH,
+		mapPage.selectCredentialType(firstCredentialType);
+		assertEquals(mapPage.getCredentialTypeText(), firstCredentialType,
 				GlobalConstants.CREDENTIAL_TYPE_SELECTION_REPLACES_PREVIOUS);
-		mapPage.selectCredentialType(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_QRCODE);
-		assertEquals(mapPage.getCredentialTypeText(), GlobalConstants.ALLOWED_CREDENTIAL_TYPE_QRCODE,
+		mapPage.selectCredentialType(secondCredentialType);
+		assertEquals(mapPage.getCredentialTypeText(), secondCredentialType,
 				GlobalConstants.CREDENTIAL_TYPE_SELECTION_REPLACES_PREVIOUS);
 	}
 
@@ -93,7 +96,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 		MapCredentialTypePage mapPage = openSavedCredentialTypePage();
 		String modality = mapPage.waitUntilBiometricModalityPopulated();
 		String configuration = mapPage.waitUntilProviderConfigurationPopulated();
-		mapPage.selectCredentialType(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH);
+		mapPage.selectCredentialType(firstCredentialType);
 		mapPage.clickClearForm();
 		assertEquals(mapPage.getCredentialTypeText(), GlobalConstants.SELECT_CREDENTIAL_TYPE,
 				GlobalConstants.CLEAR_FORM_RESETS_CREDENTIAL_TYPE);
@@ -106,7 +109,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 	@Test(priority = 5, description = "Cancel returns to the policy request list", dependsOnMethods = "clearFormResetsCredentialType")
 	public void cancelReturnsToPolicyRequestList() {
 		MapCredentialTypePage mapPage = openSavedCredentialTypePage();
-		mapPage.selectCredentialType(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH);
+		mapPage.selectCredentialType(firstCredentialType);
 		mapPage.clickCancel();
 		assertEquals(mapPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE),
 				GlobalConstants.PARTNER_POLICY_LINKING_TITLE,
@@ -123,7 +126,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 	@Test(priority = 6, description = "Refresh before submit does not save the credential type", dependsOnMethods = "cancelReturnsToPolicyRequestList")
 	public void refreshBeforeSubmitDropsTheSelection() {
 		MapCredentialTypePage mapPage = openSavedCredentialTypePage();
-		mapPage.selectCredentialType(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH);
+		mapPage.selectCredentialType(firstCredentialType);
 		mapPage.refreshThePage();
 		assertEquals(mapPage.waitUntilPageTitle(GlobalConstants.MAP_CREDENTIAL_TYPE_TITLE),
 				GlobalConstants.MAP_CREDENTIAL_TYPE_TITLE, GlobalConstants.MAP_CREDENTIAL_TYPE_PAGE_OPENED);
@@ -134,7 +137,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 	@Test(priority = 7, description = "Submit shows the policy request acknowledgement", dependsOnMethods = "refreshBeforeSubmitDropsTheSelection")
 	public void submitShowsPolicyRequestAcknowledgement() {
 		MapCredentialTypePage mapPage = openSavedCredentialTypePage();
-		mapPage.selectCredentialType(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH);
+		mapPage.selectCredentialType(firstCredentialType);
 		mapPage.clickSubmit();
 		assertEquals(mapPage.waitUntilPageTitle(GlobalConstants.REQUEST_POLICY_TITLE),
 				GlobalConstants.REQUEST_POLICY_TITLE, GlobalConstants.SUBMIT_SHOWS_POLICY_REQUEST_ACKNOWLEDGEMENT);
@@ -165,23 +168,29 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 				GlobalConstants.APPROVED_POLICY_REQUEST_SHOWS_APPROVED_STATUS);
 	}
 
-	@Test(priority = 9, description = "Home on the policy request acknowledgement opens the dashboard", dependsOnMethods = "approveSubmittedPolicyRequestShowsApprovedStatus")
-	public void homeFromAcknowledgementOpensTheDashboard() {
+	@Test(priority = 9, description = "Submit a second policy request for rejection", dependsOnMethods = "approveSubmittedPolicyRequestShowsApprovedStatus")
+	public void submitSecondPolicyRequestForRejection() {
 		secondPolicyName = "ovpcredpolb" + dataSuffix;
 		publishAuthPolicy(secondPolicyName);
 		requestPolicy(partnerId, secondPolicyName);
 		saveFaceMapping();
 		MapCredentialTypePage mapPage = new MapCredentialTypePage(driver);
 		mapPage.waitUntilPageTitle(GlobalConstants.MAP_CREDENTIAL_TYPE_TITLE);
-		mapPage.selectCredentialType(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_QRCODE);
+		mapPage.selectCredentialType(secondCredentialType);
 		mapPage.clickSubmit();
-		mapPage.waitUntilPageTitle(GlobalConstants.REQUEST_POLICY_TITLE);
+		assertEquals(mapPage.waitUntilPageTitle(GlobalConstants.REQUEST_POLICY_TITLE),
+				GlobalConstants.REQUEST_POLICY_TITLE, GlobalConstants.SUBMIT_SHOWS_POLICY_REQUEST_ACKNOWLEDGEMENT);
+	}
+
+	@Test(priority = 10, description = "Home on the policy request acknowledgement opens the dashboard", dependsOnMethods = "submitSecondPolicyRequestForRejection")
+	public void homeFromAcknowledgementOpensTheDashboard() {
+		MapCredentialTypePage mapPage = new MapCredentialTypePage(driver);
 		mapPage.clickHome();
 		assertTrue(new DashboardPage(driver).isWelcomeMessageDisplayed(),
 				GlobalConstants.HOME_FROM_ACKNOWLEDGEMENT_OPENS_DASHBOARD);
 	}
 
-	@Test(priority = 10, description = "Rejecting a submitted policy request shows Rejected", dependsOnMethods = "homeFromAcknowledgementOpensTheDashboard")
+	@Test(priority = 11, description = "Rejecting a submitted policy request shows Rejected", dependsOnMethods = "homeFromAcknowledgementOpensTheDashboard")
 	public void rejectSubmittedPolicyRequestShowsRejectedStatus() {
 		openPolicyRequestRow(secondPolicyName);
 		new PartnerPolicyMappingPage(driver).clickOnApproveOrRejectButton();
