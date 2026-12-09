@@ -17,6 +17,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
 import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
+import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 import io.mosip.testrig.pmpuiv2.utility.LogUtil;
 
 public class OidcClientPage extends BasePage {
@@ -564,31 +565,31 @@ public class OidcClientPage extends BasePage {
 	@FindBy(id = "oidc_client_client_name_multilang")
 	private WebElement clientNameMultilangTable;
 
-	@FindBy(xpath = "//p[text()='Forgot Password Banner Required']")
+	@FindBy(id = "oidc_client_details_forgot_password_banner_label")
 	private WebElement forgotPasswordBannerViewLabel;
 
-	@FindBy(xpath = "//p[text()='SignUp Banner Required']")
+	@FindBy(id = "oidc_client_details_signup_banner_label")
 	private WebElement signUpBannerViewLabel;
 
-	@FindBy(xpath = "//p[text()='Consent Expiry Duration (in Minutes)']")
+	@FindBy(id = "oidc_client_details_consent_expiry_label")
 	private WebElement consentExpiryViewLabel;
 
-	@FindBy(xpath = "//p[text()='User Info Response Type']")
+	@FindBy(id = "oidc_client_details_user_info_response_type_label")
 	private WebElement userInfoResponseTypeViewLabel;
 
-	@FindBy(xpath = "//p[text()='Purpose Type']")
+	@FindBy(id = "oidc_client_details_purpose_type_label")
 	private WebElement purposeTypeViewLabel;
 
-	@FindBy(xpath = "//p[text()='Purpose Title (Multi-language)']")
+	@FindBy(id = "oidc_client_details_purpose_title_label")
 	private WebElement purposeTitleViewLabel;
 
-	@FindBy(xpath = "//p[text()='Purpose Subtitle (Multi-language)']")
+	@FindBy(id = "oidc_client_details_purpose_subtitle_label")
 	private WebElement purposeSubtitleViewLabel;
 
-	@FindBy(xpath = "//p[text()='Purpose Title (Multi-language)']/following-sibling::div[contains(@class,'border')][1]//table")
+	@FindBy(id = "oidc_client_details_purpose_title_table")
 	private WebElement purposeTitleTable;
 
-	@FindBy(xpath = "//p[text()='Purpose Subtitle (Multi-language)']/following-sibling::div[contains(@class,'border')][1]//table")
+	@FindBy(id = "oidc_client_details_purpose_subtitle_table")
 	private WebElement purposeSubtitleTable;
 
 	@FindBy(xpath = "//p[@class='text-base font-bold text-[#1447B2] truncate']")
@@ -2177,9 +2178,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isPurposeTitleTableDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath(
-				"//p[text()='Purpose Title (Multi-language)']/following-sibling::div[contains(@class,'border')][1]//table"),
-				ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("oidc_client_details_purpose_title_table"), ABSENCE_CHECK_TIMEOUT);
 	}
 
 	public boolean isPurposeSubtitleTableDisplayed() {
@@ -2187,9 +2186,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isPurposeSubtitleTableDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath(
-				"//p[text()='Purpose Subtitle (Multi-language)']/following-sibling::div[contains(@class,'border')][1]//table"),
-				ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("oidc_client_details_purpose_subtitle_table"), ABSENCE_CHECK_TIMEOUT);
 	}
 
 	public boolean isPurposeTitleTableContaining(String text) {
@@ -2201,8 +2198,17 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isBlankOptionalValueDisplayedFor(String fieldLabel) {
-		return isElementDisplayedQuick(By.xpath("//p[normalize-space()='" + fieldLabel
-				+ "']/following-sibling::p[normalize-space()='-'][1]"), ABSENCE_CHECK_TIMEOUT);
+		String emptyValueId;
+		if (GlobalConstants.OIDC_CLIENT_NAME_MULTILANG_VIEW_LABEL.equals(fieldLabel)) {
+			emptyValueId = "oidc_client_client_name_multilang_empty";
+		} else if (GlobalConstants.PURPOSE_TITLE_VIEW_LABEL.equals(fieldLabel)) {
+			emptyValueId = "oidc_client_details_purpose_title_empty";
+		} else if (GlobalConstants.PURPOSE_SUBTITLE_VIEW_LABEL.equals(fieldLabel)) {
+			emptyValueId = "oidc_client_details_purpose_subtitle_empty";
+		} else {
+			throw new IllegalArgumentException("No blank-value id mapped for field label: " + fieldLabel);
+		}
+		return isElementDisplayedQuick(By.id(emptyValueId), ABSENCE_CHECK_TIMEOUT);
 	}
 
 	public boolean isViewOidcPageReadOnly() {
@@ -2215,11 +2221,10 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isViewOidcEditActionDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath(
-				"//button[normalize-space()='Save' or normalize-space()='Edit' or normalize-space()='Delete' or normalize-space()='Update']"),
-				ABSENCE_CHECK_TIMEOUT)
-				|| isElementDisplayedQuick(By.id("oidc_edit_btn"), ABSENCE_CHECK_TIMEOUT)
-				|| isElementDisplayedQuick(By.id("oidc_edit_submit_btn"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("oidc_edit_btn"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("oidc_edit_submit_btn"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.cssSelector("button[id*='edit_submit'], button[id*='_edit_btn']"),
+						ABSENCE_CHECK_TIMEOUT);
 	}
 
 	public boolean isAdminOidcViewErrorMessageDisplayedQuick() {

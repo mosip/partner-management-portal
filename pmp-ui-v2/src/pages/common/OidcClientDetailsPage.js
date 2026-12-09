@@ -407,7 +407,7 @@ function OidcClientDetailsPage({ variant }) {
                                                                 </table>
                                                             </div>
                                                         ) : (
-                                                            <p className="font-[600] text-vulcan text-base">-</p>
+                                                            <p id='oidc_client_client_name_multilang_empty' className="font-[600] text-vulcan text-base">-</p>
                                                         )}
                                                     </div>
                                                     <div className="space-y-6">
@@ -511,7 +511,7 @@ function OidcClientDetailsPage({ variant }) {
                                                                 <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transform transition-transform duration-200 ease-in-out ${additionalConfig.forgot_pwd_link_required ? 'translate-x-4' : ''}`}></div>
                                                             </div>
                                                         </div>
-                                                        <p className="font-[600] text-vulcan text-sm">
+                                                        <p id='oidc_client_details_forgot_password_banner_label' className="font-[600] text-vulcan text-sm">
                                                             {t('createOidcClient.forgotPasswordBanner')}
                                                         </p>
                                                     </div>
@@ -521,7 +521,7 @@ function OidcClientDetailsPage({ variant }) {
                                                                 <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transform transition-transform duration-200 ease-in-out ${additionalConfig.signup_banner_required ? 'translate-x-4' : ''}`}></div>
                                                             </div>
                                                         </div>
-                                                        <p className="font-[600] text-vulcan text-sm">
+                                                        <p id='oidc_client_details_signup_banner_label' className="font-[600] text-vulcan text-sm">
                                                             {t('createOidcClient.signUpBanner')}
                                                         </p>
                                                     </div>
@@ -530,18 +530,18 @@ function OidcClientDetailsPage({ variant }) {
                                                 {/* Consent Expiry and User Info Response Type */}
                                                 <div className="flex flex-wrap max-[600px]:flex-col pt-3">
                                                     <div className={`w-[49%] max-[600px]:w-[100%] mb-3 ${isLoginLanguageRTL ? "ml-[1%]" : "mr-[1%]"}`}>
-                                                        <p className="font-[600] text-suva-gray text-sm">
+                                                        <p id='oidc_client_details_consent_expiry_label' className="font-[600] text-suva-gray text-sm">
                                                             {t('createOidcClient.consentExpiryDuration')}
                                                         </p>
-                                                        <p className="font-[600] text-vulcan text-base">
+                                                        <p id='oidc_client_details_consent_expiry_context' className="font-[600] text-vulcan text-base">
                                                             {additionalConfig.consent_expire_in_mins !== undefined ? `${additionalConfig.consent_expire_in_mins} ${t('createOidcClient.mins')}` : '-'}
                                                         </p>
                                                     </div>
                                                     <div className="w-[50%] max-[600px]:w-[100%] mb-3">
-                                                        <p className="font-[600] text-suva-gray text-sm">
+                                                        <p id='oidc_client_details_user_info_response_type_label' className="font-[600] text-suva-gray text-sm">
                                                             {t('createOidcClient.userInfoResponseType')}
                                                         </p>
-                                                        <p className="font-[600] text-vulcan text-base">
+                                                        <p id='oidc_client_details_user_info_response_type_context' className="font-[600] text-vulcan text-base">
                                                             {additionalConfig.userinfo_response_type ? (additionalConfig.userinfo_response_type === 'JWS' ? t('createOidcClient.jws') : t('createOidcClient.jwe')) : '-'}
                                                         </p>
                                                     </div>
@@ -549,10 +549,10 @@ function OidcClientDetailsPage({ variant }) {
 
                                                 {/* Purpose Type */}
                                                 <div className="mb-3 pt-3">
-                                                    <p className="font-[600] text-suva-gray text-sm">
+                                                    <p id='oidc_client_details_purpose_type_label' className="font-[600] text-suva-gray text-sm">
                                                         {t('createOidcClient.purposeType')}
                                                     </p>
-                                                    <p className="font-[600] text-vulcan text-base">
+                                                    <p id='oidc_client_details_purpose_type_context' className="font-[600] text-vulcan text-base">
                                                         {additionalConfig.purpose && additionalConfig.purpose.type ? (
                                                             additionalConfig.purpose.type === 'login' ? t('createOidcClient.login') :
                                                                 additionalConfig.purpose.type === 'link' ? t('createOidcClient.link') :
@@ -564,11 +564,11 @@ function OidcClientDetailsPage({ variant }) {
 
                                                 {/* Purpose Title - Table Format */}
                                                 <div className="my-3 space-y-1">
-                                                    <p className="font-[600] text-suva-gray text-sm mb-2">
+                                                    <p id='oidc_client_details_purpose_title_label' className="font-[600] text-suva-gray text-sm mb-2">
                                                         {t('createOidcClient.purposeTitle')}
                                                     </p>
                                                     {additionalConfig.purpose && additionalConfig.purpose.title && Object.keys(additionalConfig.purpose.title).length > 0 ? (
-                                                        <div className="bg-white border border-[#0000001A] rounded-[20px] overflow-hidden w-[60%]">
+                                                        <div id='oidc_client_details_purpose_title_table' className="bg-white border border-[#0000001A] rounded-[20px] overflow-hidden w-[60%]">
                                                             <table className="w-full">
                                                                 <thead>
                                                                     <tr className="bg-[#F8F8F8] border-b border-[#0000001A]">
@@ -595,17 +595,17 @@ function OidcClientDetailsPage({ variant }) {
                                                             </table>
                                                         </div>
                                                     ) : (
-                                                        <p className="font-[600] text-vulcan text-base">-</p>
+                                                        <p id='oidc_client_details_purpose_title_empty' className="font-[600] text-vulcan text-base">-</p>
                                                     )}
                                                 </div>
 
                                                 {/* Purpose Subtitle - Table Format */}
                                                 <div className="my-3 space-y-1">
-                                                    <p className="font-[600] text-suva-gray text-sm mb-2">
+                                                    <p id='oidc_client_details_purpose_subtitle_label' className="font-[600] text-suva-gray text-sm mb-2">
                                                         {t('createOidcClient.purposeSubtitle')}
                                                     </p>
                                                     {additionalConfig.purpose && additionalConfig.purpose.subTitle && Object.keys(additionalConfig.purpose.subTitle).length > 0 ? (
-                                                        <div className="bg-white border border-[#0000001A] rounded-[20px] overflow-hidden w-[60%]">
+                                                        <div id='oidc_client_details_purpose_subtitle_table' className="bg-white border border-[#0000001A] rounded-[20px] overflow-hidden w-[60%]">
                                                             <table className="w-full">
                                                                 <thead>
                                                                     <tr className="bg-[#F8F8F8] border-b border-[#0000001A]">
@@ -632,7 +632,7 @@ function OidcClientDetailsPage({ variant }) {
                                                             </table>
                                                         </div>
                                                     ) : (
-                                                        <p className="font-[600] text-vulcan text-base">-</p>
+                                                        <p id='oidc_client_details_purpose_subtitle_empty' className="font-[600] text-vulcan text-base">-</p>
                                                     )}
                                                 </div>
                                             </div>

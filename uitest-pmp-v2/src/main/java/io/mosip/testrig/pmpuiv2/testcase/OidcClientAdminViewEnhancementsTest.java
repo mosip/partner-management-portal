@@ -15,11 +15,6 @@ import io.mosip.testrig.pmpuiv2.pages.OidcClientPage;
 import io.mosip.testrig.pmpuiv2.utility.BaseClass;
 import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 
-/**
- * Partner Admin View OIDC Client enhancements (MOSIP-43776).
- * Covers read-only view of mandatory + additional information, multilingual
- * client names, purpose tables, blank optional fields, edge cases, and back navigation.
- */
 @Test(dependsOnGroups = { "PolicyCreationForAuthPartner" }, groups = { "OidcClientAdminViewEnhancementsTest" })
 public class OidcClientAdminViewEnhancementsTest extends BaseClass {
 
