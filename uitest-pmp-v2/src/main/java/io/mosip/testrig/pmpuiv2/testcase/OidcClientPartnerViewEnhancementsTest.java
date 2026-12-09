@@ -267,7 +267,7 @@ public class OidcClientPartnerViewEnhancementsTest extends BaseClass {
 	public void partnerViewUnexpectedDetailsHandled() {
 		OidcClientPage oidcClientPage = openPartnerOidcClientView(enhancedOidcClientName);
 		((org.openqa.selenium.JavascriptExecutor) driver)
-				.executeScript("window.sessionStorage.removeItem('selectedOidcClientAttributes');");
+				.executeScript("window.sessionStorage.removeItem('selectedClientData');");
 		basePage = new BasePage(driver);
 		basePage.refreshThePage();
 
@@ -330,9 +330,12 @@ public class OidcClientPartnerViewEnhancementsTest extends BaseClass {
 
 		filterPartnerListByClientName(oidcClientPage, oidcClientName);
 
-		oidcClientPage.clickOnActionButton();
-		assertTrue(oidcClientPage.isViewButtonEnabled(), GlobalConstants.isViewButtonEnabled);
-		oidcClientPage.clickOnViewButton();
+		assertTrue(oidcClientPage.isOidcDetailsElipsisButtonDisplayed(),
+				GlobalConstants.isOidcDetailsElipsisButtonDisplayed);
+		oidcClientPage.clickOidcDetailsElipsisButton();
+		assertTrue(oidcClientPage.isOidcDetailsViewButtonDisplayed(),
+				GlobalConstants.isOidcDetailsViewButtonDisplayed);
+		oidcClientPage.clickOnOidcDetailsViewButton();
 		assertTrue(oidcClientPage.isViewOidcClientDetailsPageTitleDisplayed(),
 				GlobalConstants.isPartnerOidcViewPageOpened);
 		return oidcClientPage;

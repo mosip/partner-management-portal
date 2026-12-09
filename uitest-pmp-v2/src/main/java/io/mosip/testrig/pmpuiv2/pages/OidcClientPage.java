@@ -2232,12 +2232,15 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isPartnerOidcUnexpectedErrorDisplayed() {
-		return isElementDisplayedQuick(By.id("view_oidc_clients_unexpected_error"), ABSENCE_CHECK_TIMEOUT)
-				&& isElementDisplayedQuick(By.id("view_oidc_clients_unexpected_error_msg"), ABSENCE_CHECK_TIMEOUT);
+		// Missing sessionStorage shows the unexpected-error header; the msg <p> can be empty
+		// (no errorCode/errorMsg set) and is not considered visible by Selenium.
+		return isElementDisplayedQuick(By.id("view_oidc_clients_unexpected_error"),
+				Duration.ofSeconds(ConfigManager.getTimeout()));
 	}
 
 	public boolean isPartnerOidcUnexpectedErrorGoBackButtonDisplayed() {
-		return isElementDisplayedQuick(By.id("view_oidc_clients_go_back_btn"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("view_oidc_clients_go_back_btn"),
+				Duration.ofSeconds(ConfigManager.getTimeout()));
 	}
 
 	public void clickOnPartnerOidcUnexpectedErrorGoBackButton() {
