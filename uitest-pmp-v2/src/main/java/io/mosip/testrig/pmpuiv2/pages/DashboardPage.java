@@ -462,6 +462,11 @@ public class DashboardPage extends BasePage {
 		return isElementDisplayed(authenticationServices);
 	}
 
+	public boolean isAuthenticationServicesDisplayedQuick() {
+		return isElementDisplayedQuick(By.id("dashboard_authentication_clients_list_card"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.xpath("//h5[text()='Authentication Services']"), ABSENCE_CHECK_TIMEOUT);
+	}
+
 	public OidcClientPage clickOnAuthenticationServices() {
 		clickOnElement(authenticationServices);
 		return new OidcClientPage(driver);

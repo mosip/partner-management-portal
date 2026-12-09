@@ -701,7 +701,8 @@ public class GlobalConstants {
 	public static final String isPartnerOidcViewSurvivesRefresh = "Verify View OIDC Client details remain after browser refresh";
 	public static final String isPartnerOidcLongMultilingualValuesDisplayed = "Verify long multilingual client names are displayed without layout errors";
 	public static final String isPartnerOidcMissingPurposeDisplayedAsBlank = "Verify missing purpose title and subtitle appear blank without errors";
-	public static final String isPartnerOidcUnexpectedDetailsHandled = "Verify unavailable OIDC client details show an unexpected-error path with Go Back";
+	public static final String isPartnerOidcUnexpectedDetailsHandled = "Verify unavailable OIDC client details show unexpected-error message and Go Back";
+	public static final String isPartnerOidcUnauthorizedAccessBlocked = "Verify a non-auth partner cannot access Authentication Services or View OIDC Client";
 	public static final String ENGLISH_LANGUAGE_LABEL = "English";
 	public static final String FRENCH_LANGUAGE_LABEL = "Français";
 	public static final String isClientNameLanguageRow1PlaceholderCorrect = "Verify placeholder text for the first OIDC Client Name (Multilingual) row's textbox";

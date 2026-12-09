@@ -168,6 +168,10 @@ public class OidcClientPartnerViewEnhancementsTest extends BaseClass {
 		assertTrue(oidcClientPage.isClientNameMultilangTableShowingLanguageAndValue(
 				GlobalConstants.FRENCH_LANGUAGE_LABEL, frenchMultilingualName),
 				GlobalConstants.isPartnerOidcMultilingualLanguageLabelsDisplayed);
+		assertTrue(oidcClientPage.getClientNameMultilangTableText().contains(englishMultilingualName),
+				GlobalConstants.isPartnerOidcViewDataConsistent);
+		assertTrue(oidcClientPage.getClientNameMultilangTableText().contains(frenchMultilingualName),
+				GlobalConstants.isPartnerOidcViewDataConsistent);
 		assertTrue(oidcClientPage.isPurposeTitleTableDisplayed(), GlobalConstants.isPartnerOidcPurposeTablesDisplayed);
 		assertTrue(oidcClientPage.isPurposeTitleTableContaining(purposeTitleText),
 				GlobalConstants.isPartnerOidcViewDataConsistent);
@@ -183,6 +187,8 @@ public class OidcClientPartnerViewEnhancementsTest extends BaseClass {
 
 		assertTrue(oidcClientPage.isViewOidcPageReadOnly(), GlobalConstants.isPartnerOidcViewReadOnly);
 		assertFalse(oidcClientPage.isViewOidcEditActionDisplayedQuick(), GlobalConstants.isPartnerOidcViewReadOnly);
+		assertFalse(oidcClientPage.isViewOidcCreateFormControlsDisplayedQuick(),
+				GlobalConstants.isPartnerOidcViewReadOnly);
 		assertTrue(oidcClientPage.isOidcClientDetailsBackButtonDisplayed(),
 				GlobalConstants.isOidcClientDetailsBackButtonDisplayed);
 
@@ -267,8 +273,17 @@ public class OidcClientPartnerViewEnhancementsTest extends BaseClass {
 
 		assertTrue(oidcClientPage.isPartnerOidcUnexpectedErrorDisplayed(),
 				GlobalConstants.isPartnerOidcUnexpectedDetailsHandled);
+		assertTrue(oidcClientPage.isPartnerOidcUnexpectedErrorGoBackButtonDisplayed(),
+				GlobalConstants.isPartnerOidcUnexpectedDetailsHandled);
 		oidcClientPage.clickOnPartnerOidcUnexpectedErrorGoBackButton();
 		assertTrue(oidcClientPage.isOidcClientTabDisplayed(), GlobalConstants.isPartnerOidcViewBackNavigatesToList);
+	}
+
+	@Test(priority = 10, description = "Non-auth partner cannot access Authentication Services or View OIDC Client", dependsOnMethods = "partnerViewUnexpectedDetailsHandled")
+	public void nonAuthPartnerCannotAccessOidcView() {
+		loginAsDevicePartner();
+		assertFalse(dashboardPage.isAuthenticationServicesDisplayedQuick(),
+				GlobalConstants.isPartnerOidcUnauthorizedAccessBlocked);
 	}
 
 	private void fillMandatoryFields(OidcClientPage oidcClientPage, String oidcClientName) {
@@ -336,6 +351,15 @@ public class OidcClientPartnerViewEnhancementsTest extends BaseClass {
 		dashboardPage.clickOnProfileDropdown();
 		loginPage = dashboardPage.clickOnLogoutButton();
 		loginPage.enterUserName(GlobalConstants.AUTH_PARTNER_ID);
+		loginPage.enterPassword(GlobalConstants.PARTNER_PASSWORD);
+		loginPage.clickOnLoginButton();
+	}
+
+	private void loginAsDevicePartner() {
+		dashboardPage = new DashboardPage(driver);
+		dashboardPage.clickOnProfileDropdown();
+		loginPage = dashboardPage.clickOnLogoutButton();
+		loginPage.enterUserName(GlobalConstants.DEVICE_PARTNER_ID);
 		loginPage.enterPassword(GlobalConstants.PARTNER_PASSWORD);
 		loginPage.clickOnLoginButton();
 	}
