@@ -43,5 +43,8 @@ public class LocaleTextFra {
 	public static final String API_KEY_ACTION_VIEW_OPTION_TEXT = "Voir";
 	public static final String API_KEY_ACTION_EDIT_EXPIRY_OPTION_TEXT = "Modifier la date d'expiration";
 	public static final String API_KEY_ACTION_DEACTIVATE_OPTION_TEXT = "Désactiver";
+	public static final String OIDC_PURPOSE_TYPE_LOGIN = "Connexion";
+	public static final String OIDC_PURPOSE_TYPE_LINK = "Lien";
+	public static final String OIDC_PURPOSE_TYPE_VERIFY = "Vérifier";
 
 }
