@@ -591,6 +591,9 @@ public class OidcClientPage extends BasePage {
 	@FindBy(id = "oidc_client_details_org_name_context")
 	private WebElement oidcClientDetailsOrgNameContext;
 
+	@FindBy(id = "view_oidc_clients_sub_title_id")
+	private WebElement partnerOidcClientPrimaryName;
+
 	@FindBy(id = "view_admin_oidc_clients_sub_title_id")
 	private WebElement adminOidcClientPrimaryName;
 
@@ -2183,6 +2186,10 @@ public class OidcClientPage extends BasePage {
 		return getTextFromLocator(forgotPasswordBannerInfoTooltip).trim();
 	}
 
+	public String getPartnerOidcClientPrimaryNameText() {
+		return getTextFromLocator(partnerOidcClientPrimaryName).trim();
+	}
+
 	public String getAdminOidcClientPrimaryNameText() {
 		return getTextFromLocator(adminOidcClientPrimaryName).trim();
 	}
@@ -2260,8 +2267,10 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isBlankOptionalValueDisplayedFor(String fieldLabel) {
-		return isElementDisplayedQuick(By.xpath("//p[normalize-space()='" + fieldLabel
-				+ "']/following-sibling::p[normalize-space()='-'][1]"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(
+				By.xpath("//p[normalize-space()=" + xpathLiteral(fieldLabel)
+						+ "]/following-sibling::p[normalize-space()='-'][1]"),
+				ABSENCE_CHECK_TIMEOUT);
 	}
 
 	public boolean isViewOidcPageReadOnly() {
@@ -2269,8 +2278,14 @@ public class OidcClientPage extends BasePage {
 				"input:not([type='hidden']):not([disabled]), textarea:not([disabled]), select:not([disabled])"))
 				.size();
 		int contentEditable = driver.findElements(By.cssSelector("[contenteditable='true']")).size();
-		return editableInputs == 0 && contentEditable == 0 && isViewOidcClientDetailsPageTitleDisplayed()
-				&& isOidcClientDetailsBackButtonDisplayed() && !isViewOidcEditActionDisplayedQuick();
+		int interactiveModificationControls = driver.findElements(By.cssSelector(
+				"button:not([disabled])[id*='edit'], button:not([disabled])[id*='save'], button:not([disabled])[id*='update'], button:not([disabled])[id*='delete'], button:not([disabled])[id*='submit']:not([id*='back']), input[type='checkbox']:not([disabled]), input[type='radio']:not([disabled]), [role='switch']:not([disabled])"))
+				.size();
+		return editableInputs == 0 && contentEditable == 0 && interactiveModificationControls == 0
+				&& isViewOidcClientDetailsPageTitleDisplayed() && isOidcClientDetailsBackButtonDisplayed()
+				&& !isViewOidcEditActionDisplayedQuick() && !isViewOidcCreateFormControlsDisplayedQuick()
+				&& isMandatoryFieldRenderedAsPlainText("oidc_client_details_partner_id_context")
+				&& isMandatoryFieldRenderedAsPlainText("oidc_client_details_policy_name_context");
 	}
 
 	public boolean isViewOidcEditActionDisplayedQuick() {
@@ -2278,6 +2293,32 @@ public class OidcClientPage extends BasePage {
 				|| isElementDisplayedQuick(By.id("oidc_edit_submit_btn"), ABSENCE_CHECK_TIMEOUT)
 				|| isElementDisplayedQuick(By.cssSelector("button[id*='edit_submit'], button[id*='_edit_btn']"),
 						ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isViewOidcCreateFormControlsDisplayedQuick() {
+		return isElementDisplayedQuick(By.id("forgot_password_banner_toggle"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("signup_banner_toggle"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("consent_expiry_input"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("user_info_response_type_dropdown_btn"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("purpose_type_dropdown_btn"), ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isPartnerOidcViewErrorMessageDisplayedQuick() {
+		return isElementDisplayedQuick(By.id("view_oidc_client_details_error_msg"), ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isPartnerOidcUnexpectedErrorDisplayed() {
+		return isElementDisplayedQuick(By.id("view_oidc_clients_unexpected_error"),
+				Duration.ofSeconds(ConfigManager.getTimeout()));
+	}
+
+	public boolean isPartnerOidcUnexpectedErrorGoBackButtonDisplayed() {
+		return isElementDisplayedQuick(By.id("view_oidc_clients_go_back_btn"),
+				Duration.ofSeconds(ConfigManager.getTimeout()));
+	}
+
+	public void clickOnPartnerOidcUnexpectedErrorGoBackButton() {
+		click(By.id("view_oidc_clients_go_back_btn"));
 	}
 
 	public boolean isAdminOidcViewErrorMessageDisplayedQuick() {
@@ -2315,8 +2356,11 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isClientNameMultilangTableShowingLanguageAndValue(String languageLabel, String clientNameValue) {
-		String tableText = getClientNameMultilangTableText();
-		return tableText.contains(languageLabel) && tableText.contains(clientNameValue);
+		return isElementDisplayedQuick(
+				By.xpath("//div[@id='oidc_client_client_name_multilang']//tr[td[normalize-space()="
+						+ xpathLiteral(languageLabel) + "] and td[normalize-space()=" + xpathLiteral(clientNameValue)
+						+ "]]"),
+				ABSENCE_CHECK_TIMEOUT);
 	}
 
 	public boolean isMandatoryFieldRenderedAsPlainText(String fieldContextId) {
