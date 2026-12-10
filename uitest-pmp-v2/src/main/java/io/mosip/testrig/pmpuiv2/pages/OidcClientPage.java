@@ -17,9 +17,18 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
 import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
+import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 import io.mosip.testrig.pmpuiv2.utility.LogUtil;
 
 public class OidcClientPage extends BasePage {
+
+	public static String OIDC_PURPOSE_TYPE_LOGIN;
+	public static String OIDC_PURPOSE_TYPE_LINK;
+	public static String OIDC_PURPOSE_TYPE_VERIFY;
+
+	public static void init(String loginLanguage) {
+		copyLocaleFields(OidcClientPage.class, loginLanguage);
+	}
 
 	@FindBy(id = "create_oid_client")
 	private WebElement createOidcClient;
@@ -294,6 +303,33 @@ public class OidcClientPage extends BasePage {
 	@FindBy(id = "oidc_edit_enter_client_name_input")
 	private WebElement editOidcClientName;
 
+	@FindBy(id = "oidc_edit_enter_logo_url_input")
+	private WebElement editOidcLogoUriInput;
+
+	@FindBy(id = "oidc_edit_enter_redirect_url1")
+	private WebElement editOidcRedirectUriInput;
+
+	@FindBy(id = "edit_oidc_partner_id")
+	private WebElement editOidcPartnerIdField;
+
+	@FindBy(id = "edit_oidc_public_key")
+	private WebElement editOidcPublicKeyField;
+
+	@FindBy(id = "edit_oidc_policy_group")
+	private WebElement editOidcPolicyGroupField;
+
+	@FindBy(id = "edit_oidc_policy_name")
+	private WebElement editOidcPolicyNameField;
+
+	@FindBy(id = "oidc_edit_undo_changes_btn")
+	private WebElement editOidcUndoChangesButton;
+
+	@FindBy(id = "edit_oidc_invalid_logo_url")
+	private WebElement editOidcInvalidLogoUrlError;
+
+	@FindBy(id = "edit_oidc_invalid_redirect_url")
+	private WebElement editOidcInvalidRedirectUrlError;
+
 	@FindBy(id = "oidc_deactive_btn")
 	private WebElement oidcDeactivateButton;
 
@@ -558,6 +594,9 @@ public class OidcClientPage extends BasePage {
 	@FindBy(id = "view_oidc_clients_sub_title_id")
 	private WebElement partnerOidcClientPrimaryName;
 
+	@FindBy(id = "view_admin_oidc_clients_sub_title_id")
+	private WebElement adminOidcClientPrimaryName;
+
 	@FindBy(id = "oidc_client_details_client_name_multilang_label")
 	private WebElement clientNameMultilangLabel;
 
@@ -647,10 +686,10 @@ public class OidcClientPage extends BasePage {
 	private WebElement userInfoResponseTypeOptionJws;
 
 	@FindBy(id = "purpose_type_option1")
-	private WebElement purposeTypeOptionLink;
+	private WebElement purposeTypeOptionLogin;
 
 	@FindBy(id = "purpose_type_option2")
-	private WebElement purposeTypeOptionLogin;
+	private WebElement purposeTypeOptionLink;
 
 	@FindBy(id = "purpose_type_option3")
 	private WebElement purposeTypeOptionVerify;
@@ -702,6 +741,12 @@ public class OidcClientPage extends BasePage {
 
 	@FindBy(id = "add_client_name_lang_map_entry")
 	private WebElement addClientNameLanguageButton;
+
+	@FindBy(id = "add_client_name_lang_map_entry_top")
+	private WebElement addClientNameLanguageButtonEditTop;
+
+	@FindBy(id = "add_client_name_lang_map_entry_inline")
+	private WebElement addClientNameLanguageButtonEditInline;
 
 	@FindBy(id = "client_name_lang_map_lang_1_dropdown_btn")
 	private WebElement clientNameLanguageDropdownRow1;
@@ -765,6 +810,9 @@ public class OidcClientPage extends BasePage {
 
 	@FindBy(xpath = "//tr[@id='oidc_client_list_item1']/td[4]")
 	private WebElement firstOidcClientRowName;
+
+	@FindBy(xpath = "//tr[@id='oidc_client_list_item1']/td[5]")
+	private WebElement firstAdminOidcClientRowName;
 
 	@FindBy(xpath = "//tr[@id='oidc_client_list_item1']/td[6]")
 	private WebElement firstOidcClientRowStatus;
@@ -1842,6 +1890,14 @@ public class OidcClientPage extends BasePage {
 		clickOnElement(purposeTypeOptionLogin);
 	}
 
+	public void clickOnVerifyPurposeOption() {
+		clickOnElement(purposeTypeOptionVerify);
+	}
+
+	public void clickOnLinkPurposeOption() {
+		clickOnElement(purposeTypeOptionLink);
+	}
+
 	public boolean isPurposeTitleLabelDisplayed() {
 		return isElementDisplayed(purposeTitleLabel);
 	}
@@ -2012,6 +2068,14 @@ public class OidcClientPage extends BasePage {
 		return waitForElementText(firstOidcClientRowName, expectedName);
 	}
 
+	public String getFirstAdminOidcClientRowName() {
+		return getTextFromLocator(firstAdminOidcClientRowName).trim();
+	}
+
+	public boolean waitForFirstAdminOidcClientRowName(String expectedName) {
+		return waitForElementText(firstAdminOidcClientRowName, expectedName);
+	}
+
 	// Partner view: the OIDC client name filter is a dropdown (the admin view has a text box instead).
 	public void selectOidcClientNameInFilter(String clientName) {
 		try {
@@ -2030,7 +2094,13 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public void clickOnAddClientNameLanguageButton() {
-		clickOnElement(addClientNameLanguageButton);
+		if (isElementDisplayedQuick(By.id("add_client_name_lang_map_entry_top"), ABSENCE_CHECK_TIMEOUT)) {
+			clickOnElement(addClientNameLanguageButtonEditTop);
+		} else if (isElementDisplayedQuick(By.id("add_client_name_lang_map_entry_inline"), ABSENCE_CHECK_TIMEOUT)) {
+			clickOnElement(addClientNameLanguageButtonEditInline);
+		} else {
+			clickOnElement(addClientNameLanguageButton);
+		}
 	}
 
 	public void clickOnClientNameLanguageDropdownRow1() {
@@ -2078,7 +2148,9 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isAddClientNameLanguageButtonDisplayed() {
-		return isElementDisplayed(addClientNameLanguageButton);
+		return isElementDisplayedQuick(By.id("add_client_name_lang_map_entry_top"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("add_client_name_lang_map_entry_inline"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayed(addClientNameLanguageButton);
 	}
 
 	public String getClientNameLanguageRow1Placeholder() {
@@ -2116,6 +2188,10 @@ public class OidcClientPage extends BasePage {
 
 	public String getPartnerOidcClientPrimaryNameText() {
 		return getTextFromLocator(partnerOidcClientPrimaryName).trim();
+	}
+
+	public String getAdminOidcClientPrimaryNameText() {
+		return getTextFromLocator(adminOidcClientPrimaryName).trim();
 	}
 
 	public boolean isClientNameMultilangLabelDisplayed() {
@@ -2232,8 +2308,6 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isPartnerOidcUnexpectedErrorDisplayed() {
-		// Missing sessionStorage shows the unexpected-error header; the msg <p> can be empty
-		// (no errorCode/errorMsg set) and is not considered visible by Selenium.
 		return isElementDisplayedQuick(By.id("view_oidc_clients_unexpected_error"),
 				Duration.ofSeconds(ConfigManager.getTimeout()));
 	}
@@ -2247,6 +2321,19 @@ public class OidcClientPage extends BasePage {
 		click(By.id("view_oidc_clients_go_back_btn"));
 	}
 
+	public boolean isAdminOidcViewErrorMessageDisplayedQuick() {
+		return isElementDisplayedQuick(By.id("view_admin_oidc_client_details_error_msg"), ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public boolean isAdminOidcUnexpectedErrorDisplayed() {
+		return isElementDisplayedQuick(By.id("view_admin_oidc_clients_unexpected_error"), ABSENCE_CHECK_TIMEOUT)
+				|| isElementDisplayedQuick(By.id("view_admin_oidc_clients_go_back_btn"), ABSENCE_CHECK_TIMEOUT);
+	}
+
+	public void clickOnAdminOidcUnexpectedErrorGoBackButton() {
+		click(By.id("view_admin_oidc_clients_go_back_btn"));
+	}
+
 	public boolean isPrimaryInformationSectionAboveAdditionalInformation() {
 		return primaryInformationSectionHeader.getLocation().getY() < additionalInformationSectionHeader.getLocation()
 				.getY();
@@ -2254,6 +2341,10 @@ public class OidcClientPage extends BasePage {
 
 	public String getOidcClientDetailsPartnerIdText() {
 		return getTextFromLocator(oidcClientDetailsPartnerIdContext).trim();
+	}
+
+	public String getOidcClientDetailsOrgNameText() {
+		return getTextFromLocator(oidcClientDetailsOrgNameContext).trim();
 	}
 
 	public String getOidcClientDetailsPolicyNameText() {
@@ -2278,30 +2369,143 @@ public class OidcClientPage extends BasePage {
 						+ " textarea, #" + fieldContextId + " select")).isEmpty();
 	}
 
-	private static String xpathLiteral(String value) {
-		if (value == null || value.isEmpty()) {
-			return "''";
+	public void enterEditOidcClientName(String value) {
+		enter(editOidcClientName, value);
+	}
+
+	public String getEditOidcClientNameValue() {
+		return getTextFromAttribute(editOidcClientName, "value");
+	}
+
+	public void enterEditOidcLogoUri(String value) {
+		enter(editOidcLogoUriInput, value);
+	}
+
+	public void enterEditOidcRedirectUri(String value) {
+		enter(editOidcRedirectUriInput, value);
+	}
+
+	public boolean isEditOidcPartnerIdDisabled() {
+		return isElementDisabled(editOidcPartnerIdField);
+	}
+
+	public boolean isEditOidcPolicyGroupDisabled() {
+		return isElementDisabled(editOidcPolicyGroupField);
+	}
+
+	public boolean isEditOidcPolicyNameDisabled() {
+		return isElementDisabled(editOidcPolicyNameField);
+	}
+
+	public boolean isEditOidcPublicKeyReadOnly() {
+		if (!isElementDisplayed(editOidcPublicKeyField)) {
+			return false;
 		}
-		if (!value.contains("'")) {
-			return "'" + value + "'";
+		String tagName = editOidcPublicKeyField.getTagName();
+		String contentEditable = editOidcPublicKeyField.getAttribute("contenteditable");
+		boolean notContentEditable = contentEditable == null || "false".equalsIgnoreCase(contentEditable);
+		String publicKeyText = getTextFromLocator(editOidcPublicKeyField);
+		return "pre".equalsIgnoreCase(tagName) && notContentEditable && publicKeyText != null
+				&& !publicKeyText.isBlank()
+				&& driver.findElements(By.cssSelector("#edit_oidc_public_key input, #edit_oidc_public_key textarea"))
+						.isEmpty();
+	}
+
+	public boolean isOidcEditSubmitButtonEnabled() {
+		return isElementEnabled(oidcEditSubmitButton);
+	}
+
+	public boolean isOidcEditSubmitButtonDisabled() {
+		return isElementDisabled(oidcEditSubmitButton);
+	}
+
+	public boolean isEditOidcUndoChangesButtonDisplayed() {
+		return isElementDisplayed(editOidcUndoChangesButton);
+	}
+
+	public boolean isEditOidcInvalidLogoUrlErrorDisplayed() {
+		return isElementDisplayed(editOidcInvalidLogoUrlError);
+	}
+
+	public boolean isEditOidcInvalidRedirectUrlErrorDisplayed() {
+		return isElementDisplayed(editOidcInvalidRedirectUrlError);
+	}
+
+	public boolean isAdditionalInformationSectionCollapsedQuick() {
+		try {
+			WebElement toggleIcon = additionalInformationSectionHeader
+					.findElement(By.xpath("../img[@alt='Toggle']"));
+			String className = toggleIcon.getAttribute("class");
+			return className == null || !className.contains("rotate-180");
+		} catch (NoSuchElementException e) {
+			return !isElementDisplayedQuick(By.id("consent_expiry_input"), ABSENCE_CHECK_TIMEOUT);
 		}
-		if (!value.contains("\"")) {
-			return "\"" + value + "\"";
+	}
+
+	public String getPurposeTitleTextValue() {
+		return getTextFromAttribute(purposeTitleTextBox, "value");
+	}
+
+	public String getPurposeSubtitleTextValue() {
+		return getTextFromAttribute(purposeSubtitleTextBox, "value");
+	}
+
+	public String getEditOidcRedirectUriValue() {
+		return getTextFromAttribute(editOidcRedirectUriInput, "value");
+	}
+
+	public void filterListByClientName(String oidcClientName) {
+		getFirstOidcClientRowName();
+		clickOnFilterButton();
+		selectOidcClientNameInFilter(oidcClientName);
+	}
+
+	public boolean isFirstOidcClientRowNameExact(String oidcClientName) {
+		return waitForFirstOidcClientRowName(oidcClientName);
+	}
+
+	public static DashboardPage loginAsAuthPartner(WebDriver driver) {
+		DashboardPage dashboardPage = new DashboardPage(driver);
+		dashboardPage.clickOnProfileDropdown();
+		LoginPage loginPage = dashboardPage.clickOnLogoutButton();
+		loginPage.enterUserName(GlobalConstants.AUTH_PARTNER_ID);
+		loginPage.enterPassword(GlobalConstants.PARTNER_PASSWORD);
+		loginPage.clickOnLoginButton();
+		return new DashboardPage(driver);
+	}
+
+	public static OidcClientPage openCreateOidcClientForm(WebDriver driver) {
+		DashboardPage dashboardPage = loginAsAuthPartner(driver);
+		OidcClientPage oidcClientPage = dashboardPage.clickOnAuthenticationServicesTitle();
+		if (!oidcClientPage.isOidcClientTabDisplayed()) {
+			throw new RuntimeException("OIDC Client tab was not displayed after opening Authentication Services");
 		}
-		StringBuilder literal = new StringBuilder("concat(");
-		char[] chars = value.toCharArray();
-		for (int i = 0; i < chars.length; i++) {
-			if (i > 0) {
-				literal.append(", ");
-			}
-			if (chars[i] == '\'') {
-				literal.append("\"'\"");
-			} else {
-				literal.append("'").append(chars[i]).append("'");
-			}
+		oidcClientPage.clickOnCreateOidcClientButton();
+		return oidcClientPage;
+	}
+
+	public static OidcClientPage openEditOidcClientForm(WebDriver driver, String oidcClientName) {
+		DashboardPage dashboardPage = loginAsAuthPartner(driver);
+		OidcClientPage oidcClientPage = dashboardPage.clickOnAuthenticationServicesTitle();
+		if (!oidcClientPage.isOidcClientTabDisplayed()) {
+			throw new RuntimeException("OIDC Client tab was not displayed after opening Authentication Services");
 		}
-		literal.append(")");
-		return literal.toString();
+		oidcClientPage.filterListByClientName(oidcClientName);
+		if (!oidcClientPage.isFirstOidcClientRowNameExact(oidcClientName)) {
+			throw new RuntimeException("OIDC client was not found in the filtered list: " + oidcClientName);
+		}
+		oidcClientPage.clickOidcDetailsElipsisButton();
+		if (!oidcClientPage.isOidcEditButtonDisplayed()) {
+			throw new RuntimeException("OIDC edit button was not displayed for: " + oidcClientName);
+		}
+		oidcClientPage.clickOnOidcEditButton();
+		return oidcClientPage;
+	}
+
+	public void deactivateFilteredOidcClient() {
+		clickOidcDetailsElipsisButton();
+		clickOnOidcDeactivateButton();
+		clickOnDeactivateSubmitButtonButton();
 	}
 
 }

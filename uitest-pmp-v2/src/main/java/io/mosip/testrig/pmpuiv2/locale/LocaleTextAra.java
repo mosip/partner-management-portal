@@ -43,5 +43,16 @@ public class LocaleTextAra {
 	public static final String API_KEY_ACTION_VIEW_OPTION_TEXT = "منظر";
 	public static final String API_KEY_ACTION_EDIT_EXPIRY_OPTION_TEXT = "تعديل تاريخ انتهاء الصلاحية";
 	public static final String API_KEY_ACTION_DEACTIVATE_OPTION_TEXT = "إلغاء التنشيط";
+	public static final String MANUAL_ADJUDICATION_PARTNER_TYPE = "شريك التحكيم اليدوي";
+	public static final String EMAIL_ALREADY_REGISTERED_ERROR = "عنوان البريد الإلكتروني المقدم مسجل بالفعل. يرجى تقديم عنوان بريد إلكتروني آخر.";
+	public static final String USERNAME_ALREADY_EXISTS_ERROR = "اسم المستخدم موجود بالفعل. أدخل اسم مستخدم مختلفًا";
+	public static final String BIOMETRIC_CONFIGURATION_LIST_TITLE = "تكوينات مزود مستخرج القياسات الحيوية";
+	public static final String BIOMETRIC_CONFIGURATION_LIST_TITLE_ALTERNATE = "تهيئة مزود القياسات الحيوية";
+	public static final String BIOMETRIC_CONFIGURATION_VIEW_TITLE = "عرض تكوين مزود مستخرج القياسات الحيوية";
+	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE = "ربط مزود مستخرج القياسات الحيوية";
+	public static final String TRUST_CERTIFICATE_ALREADY_EXISTS_ERROR = "الشهادة موجودة بالفعل. يرجى تحميل شهادة أخرى";
+	public static final String OIDC_PURPOSE_TYPE_LOGIN = "تسجيل الدخول";
+	public static final String OIDC_PURPOSE_TYPE_LINK = "رابط";
+	public static final String OIDC_PURPOSE_TYPE_VERIFY = "التحقق";
 
 }

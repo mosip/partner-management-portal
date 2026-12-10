@@ -6,6 +6,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
@@ -201,8 +202,16 @@ public class DashboardPage extends BasePage {
 	public void selectPolicyGroupDropdown(String policyGroupValue) {
 		By selectPolicyGroupDropdown = By.id("policy_group_selector_dropdown_button");
 		click(selectPolicyGroupDropdown);
-		enter(SearchBox, policyGroupValue);
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + policyGroupValue + "']");
+		waitForPolicyGroupFirstPage();
+		WebElement search = new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.visibilityOfElementLocated(By.id("policy_group_selector_search_input")));
+		clearTextBox(search);
+		enter(search, policyGroupValue);
+		By policyGroupOption = By.xpath(
+				"//ul[@id='policy_group_selector_dropdown_listbox']//span[starts-with(@id,'policy_group_selector_option_name_') and normalize-space()="
+						+ xpathLiteral(policyGroupValue) + "]");
+		new WebDriverWait(driver, Duration.ofSeconds(20))
+				.until(ExpectedConditions.elementToBeClickable(policyGroupOption));
 		click(policyGroupOption);
 	}
 
@@ -403,6 +412,8 @@ public class DashboardPage extends BasePage {
 
 	public void clickOnCertificateTrustStore() {
 		clickOnElement(certificateTrustStore);
+		new WebDriverWait(driver, Duration.ofSeconds(20))
+				.until(ExpectedConditions.visibilityOfElementLocated(By.id("root_upload_trust_certificate_btn")));
 	}
 
 	public boolean isAuthenticationServiceInfoTextDisplayed() {
@@ -512,7 +523,9 @@ public class DashboardPage extends BasePage {
 	}
 
 	public void clickOnPartners() {
-		clickOnElement(partners);
+		WebElement partnerCard = new WebDriverWait(driver, Duration.ofSeconds(20))
+				.until(ExpectedConditions.elementToBeClickable(By.id("dashboard_partner_card_header")));
+		clickOnElement(partnerCard);
 	}
 
 	public boolean isNotificationIconDisplayed() {

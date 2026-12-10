@@ -22,6 +22,8 @@
 			<class name="io.mosip.testrig.pmpuiv2.testcase.OidcClientAuthPartnerTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.OidcClientMultilingualFieldsTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.OidcClientPartnerViewEnhancementsTest" />
+			<class name="io.mosip.testrig.pmpuiv2.testcase.OidcClientAdminViewEnhancementsTest" />
+			<class name="io.mosip.testrig.pmpuiv2.testcase.OidcClientEditEnhancementsTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.ApiKeyAuthPartnerTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.ApiKeyExpirationDateTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.AuthPartnerWithoutCertificateTest" />
@@ -37,6 +39,7 @@
 			<!--POLICY ADMINISTRATION FLOW-->
 			<class name="io.mosip.testrig.pmpuiv2.testcase.PolicyAdminAndPartnerCreation" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.PolicyGroupTest" />
+			<class name="io.mosip.testrig.pmpuiv2.testcase.PolicyGroupInfiniteScrollTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.DatasharePolicyTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.AuthPolicyTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.DraftConfirmationScreenTest" />
@@ -46,10 +49,22 @@
 			<class name="io.mosip.testrig.pmpuiv2.testcase.MispServicesTest" />
 			<!--ABIS PARTNER FLOW-->
 			<class name="io.mosip.testrig.pmpuiv2.testcase.AbisPartnerTest" />
+			<class name="io.mosip.testrig.pmpuiv2.testcase.AbisPartnerPolicyLinkingTest" />
 			<!--ONLINE VERIFICATION PARTNER FLOW-->
 			<class name="io.mosip.testrig.pmpuiv2.testcase.OnlineVerificationPartnerTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.OnlineVerificationPartnerViewTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.OnlineVerificationPartnerDeactivateTest" />
+			<!--MANUAL ADJUDICATION PARTNER FLOW (MOSIP-44348 / MOSIP-44410)-->
+			<class name="io.mosip.testrig.pmpuiv2.testcase.ManualAdjudicationPartnerTest" />
+			<!--MANUAL ADJUDICATION POLICY LINKING (MOSIP-44350)-->
+			<class name="io.mosip.testrig.pmpuiv2.testcase.ManualAdjudicationPolicyTest" />
+			<!--BIOMETRIC EXTRACTOR PROVIDER CONFIGURATION (MOSIP-44595 / MOSIP-44596 / MOSIP-44597 / MOSIP-44598)-->
+			<class name="io.mosip.testrig.pmpuiv2.testcase.BiometricConfigurationTest" />
+			<class name="io.mosip.testrig.pmpuiv2.testcase.BiometricConfigurationListingTest" />
+			<class name="io.mosip.testrig.pmpuiv2.testcase.BiometricConfigurationViewTest" />
+			<class name="io.mosip.testrig.pmpuiv2.testcase.BiometricConfigurationDeleteTest" />
+			<!--MAP BIOMETRIC EXTRACTOR PROVIDER (MOSIP-44659)-->
+			<class name="io.mosip.testrig.pmpuiv2.testcase.MapBiometricExtractorProviderTest" />
 			<!--PARTNER VALIDATION & MANAGEMENT -->
 			<class name="io.mosip.testrig.pmpuiv2.testcase.PartnerDetailsTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.PartnerFilterTest" />

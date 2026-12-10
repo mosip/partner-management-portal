@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
@@ -1222,11 +1223,20 @@ public class MispServicesPage extends BasePage {
 	}
 
 	public void clickOnSortAscIcon(String columnId) {
-		click(By.id(columnId + "_asc_icon"));
+		clickSortIcon(columnId + "_asc_icon");
 	}
 
 	public void clickOnSortDescIcon(String columnId) {
-		click(By.id(columnId + "_desc_icon"));
+		clickSortIcon(columnId + "_desc_icon");
+	}
+
+	private void clickSortIcon(String iconId) {
+		WebElement element = new WebDriverWait(driver, Duration.ofSeconds(10))
+				.until(ExpectedConditions.elementToBeClickable(By.id(iconId)));
+		((JavascriptExecutor) driver).executeScript(
+				"arguments[0].scrollIntoView({block:'center', inline:'center'});"
+						+ "arguments[0].dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true, view:window}));",
+				element);
 	}
 
 	private static final String SORT_ICON_ACTIVE_FILL = "#1447b2";
@@ -1270,7 +1280,7 @@ public class MispServicesPage extends BasePage {
 			return false;
 		}
 		List<String> expected = new ArrayList<>(actual);
-		expected.sort(String.CASE_INSENSITIVE_ORDER);
+		expected.sort(Comparator.naturalOrder());
 		return actual.equals(expected);
 	}
 
@@ -1281,7 +1291,7 @@ public class MispServicesPage extends BasePage {
 			return false;
 		}
 		List<String> expected = new ArrayList<>(actual);
-		expected.sort(String.CASE_INSENSITIVE_ORDER.reversed());
+		expected.sort(Comparator.reverseOrder());
 		return actual.equals(expected);
 	}
 

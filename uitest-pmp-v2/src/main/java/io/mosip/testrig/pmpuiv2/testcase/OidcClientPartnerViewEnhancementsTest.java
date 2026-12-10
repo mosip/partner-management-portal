@@ -15,17 +15,11 @@ import io.mosip.testrig.pmpuiv2.pages.OidcClientPage;
 import io.mosip.testrig.pmpuiv2.utility.BaseClass;
 import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 
-/**
- * Partner View OIDC Client enhancements (MOSIP-43699).
- * Covers read-only view of mandatory and additional information, multilingual
- * client names, purpose tables, blank optional fields, and back navigation.
- */
 @Test(dependsOnGroups = { "PolicyCreationForAuthPartner" }, groups = { "OidcClientPartnerViewEnhancementsTest" })
 public class OidcClientPartnerViewEnhancementsTest extends BaseClass {
 
 	private static final String PURPOSE_TITLE_PREFIX = "Partner View Purpose Title ";
 	private static final String PURPOSE_SUBTITLE_PREFIX = "Partner View Purpose Subtitle ";
-	// Keep under eSignet clientNameLangMap length limit (invalid_client_name_length)
 	private static final String LONG_NAME_SUFFIX = "LongVal";
 
 	private DashboardPage dashboardPage;
@@ -206,9 +200,8 @@ public class OidcClientPartnerViewEnhancementsTest extends BaseClass {
 				GlobalConstants.isPartnerOidcPrimaryNamePopulated);
 		assertFalse(oidcClientPage.isClientNameMultilangTableDisplayedQuick(),
 				GlobalConstants.isPartnerOidcBlankOptionalFieldsGraceful);
-		assertTrue(
-				oidcClientPage
-						.isBlankOptionalValueDisplayedFor(GlobalConstants.OIDC_CLIENT_NAME_MULTILANG_VIEW_LABEL),
+		assertTrue(oidcClientPage.isBlankOptionalValueDisplayedFor(
+				GlobalConstants.OIDC_CLIENT_NAME_MULTILANG_VIEW_LABEL),
 				GlobalConstants.isPartnerOidcBlankOptionalFieldsGraceful);
 
 		oidcClientPage.clickOnAdditionalInformationSectionHeader();

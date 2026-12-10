@@ -43,5 +43,16 @@ public class LocaleTextFra {
 	public static final String API_KEY_ACTION_VIEW_OPTION_TEXT = "Voir";
 	public static final String API_KEY_ACTION_EDIT_EXPIRY_OPTION_TEXT = "Modifier la date d'expiration";
 	public static final String API_KEY_ACTION_DEACTIVATE_OPTION_TEXT = "Désactiver";
+	public static final String MANUAL_ADJUDICATION_PARTNER_TYPE = "Partenaire d'arbitrage manuel";
+	public static final String EMAIL_ALREADY_REGISTERED_ERROR = "L’adresse e-mail fournie est déjà enregistrée. Veuillez fournir une autre adresse e-mail.";
+	public static final String USERNAME_ALREADY_EXISTS_ERROR = "Le nom d’utilisateur existe déjà. Entrez un autre nom d’utilisateur";
+	public static final String BIOMETRIC_CONFIGURATION_LIST_TITLE = "Configurations du fournisseur d'extraction biométrique";
+	public static final String BIOMETRIC_CONFIGURATION_LIST_TITLE_ALTERNATE = "Configuration du fournisseur biométrique";
+	public static final String BIOMETRIC_CONFIGURATION_VIEW_TITLE = "Afficher la configuration du fournisseur d'extracteur biométrique";
+	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE = "Associer le fournisseur d'extracteur biométrique";
+	public static final String TRUST_CERTIFICATE_ALREADY_EXISTS_ERROR = "Le certificat existe déjà. Veuillez télécharger un autre certificat.";
+	public static final String OIDC_PURPOSE_TYPE_LOGIN = "Connexion";
+	public static final String OIDC_PURPOSE_TYPE_LINK = "Lien";
+	public static final String OIDC_PURPOSE_TYPE_VERIFY = "Vérifier";
 
 }

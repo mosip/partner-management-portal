@@ -179,7 +179,7 @@ public class KeycloakUserManager extends BaseTestCaseFunc {
 			String moduleSpecificUserToBeRemoved = BaseTestCaseFunc.currentModule + "-" + needsToBeRemovedUser;
 			RealmResource realmResource = keycloakInstance.realm(ConfigManager.getIAMRealmId());
 			UsersResource usersRessource = realmResource.users();
-			List<UserRepresentation> usersFromDB = usersRessource.search(moduleSpecificUserToBeRemoved);
+			List<UserRepresentation> usersFromDB = usersRessource.search(moduleSpecificUserToBeRemoved, true);
 			if (!usersFromDB.isEmpty()) {
 				UserResource userResource = usersRessource.get(usersFromDB.get(0).getId());
 				userResource.remove();
@@ -230,5 +230,15 @@ public class KeycloakUserManager extends BaseTestCaseFunc {
 		UserResource user = realm.users().get(users.get(0).getId());
 		RoleRepresentation role = realm.roles().get(roleName).toRepresentation();
 		user.roles().realmLevel().add(List.of(role));
+	}
+
+	public static boolean userExists(String username) {
+		Keycloak keycloak = getKeycloakInstance();
+		try {
+			return keycloak.realm(ConfigManager.getIAMRealmId()).users().search(username, true).stream()
+					.anyMatch(user -> username.equals(user.getUsername()));
+		} finally {
+			keycloak.close();
+		}
 	}
 }
