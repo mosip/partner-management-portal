@@ -92,7 +92,11 @@ public class BaseClass {
 
 		LoginPage loginPage = new LoginPage(driver);
 		loginPage.selectLanguage(ConfigManager.getloginlang());
-		loginPage.login(userid, password);
+		if ("partnerAdminCreation".equals(testName)) {
+			loginPage.loginAllowingMissingAccount(userid, password);
+		} else {
+			loginPage.login(userid, password);
+		}
 	}
 
 	@AfterMethod(alwaysRun = true)
@@ -175,6 +179,9 @@ public class BaseClass {
 			logger.info("Docker start");
 			String configFilePath = "/usr/bin/chromedriver";
 			System.setProperty("webdriver.chrome.driver", configFilePath);
+		} else if (System.getProperty("webdriver.chrome.driver") != null
+				&& !System.getProperty("webdriver.chrome.driver").isBlank()) {
+			logger.info("Using configured chrome driver " + System.getProperty("webdriver.chrome.driver"));
 		} else {
 			WebDriverManager.chromedriver().setup();
 			logger.info("window chrome driver start");

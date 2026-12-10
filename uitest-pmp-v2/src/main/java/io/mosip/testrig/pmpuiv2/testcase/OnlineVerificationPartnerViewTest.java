@@ -251,7 +251,7 @@ public class OnlineVerificationPartnerViewTest extends BaseClass {
 				GlobalConstants.ORIGINAL_CERTIFICATE_DOWNLOADED);
 		partnerAdminPage.dismissViewPartnerSuccessMessage();
 
-		partnerAdminPage.clickOnDownloadCertificateButtonInViewPartnerPage();
+		openCertificateDownloadMenu(partnerAdminPage);
 		partnerAdminPage.clickOnMosipSignedCertificateInViewPartnerPage();
 		assertEquals(partnerAdminPage.getViewPartnerSuccessMessage(),
 				GlobalConstants.MOSIP_SIGNED_CERTIFICATE_DOWNLOAD_SUCCESS,
@@ -262,7 +262,7 @@ public class OnlineVerificationPartnerViewTest extends BaseClass {
 
 		assertTrue(deleteCertificateFiles(downloadDir, ORIGINAL_CERTIFICATE_FILE),
 				GlobalConstants.REPEAT_CERTIFICATE_DOWNLOAD);
-		partnerAdminPage.clickOnDownloadCertificateButtonInViewPartnerPage();
+		openCertificateDownloadMenu(partnerAdminPage);
 		partnerAdminPage.clickOnOriginnalCertificateInViewPartnerPage();
 		assertEquals(partnerAdminPage.getViewPartnerSuccessMessage(),
 				GlobalConstants.ORIGINAL_CERTIFICATE_DOWNLOAD_SUCCESS, GlobalConstants.REPEAT_CERTIFICATE_DOWNLOAD);
@@ -294,6 +294,12 @@ public class OnlineVerificationPartnerViewTest extends BaseClass {
 				GlobalConstants.DOWNLOAD_DISABLED_FOR_DEACTIVATED_PARTNER);
 		assertFalse(partnerAdminPage.isDownloadCertificateButtonEnabledInViewPartnerPage(),
 				GlobalConstants.DOWNLOAD_DISABLED_FOR_DEACTIVATED_PARTNER);
+	}
+
+	private void openCertificateDownloadMenu(PartnerAdminPage partnerAdminPage) {
+		if (driver.findElements(By.id("original_certificate_download_partner_cer_btn")).isEmpty()) {
+			partnerAdminPage.clickOnDownloadCertificateButtonInViewPartnerPage();
+		}
 	}
 
 	private void assertViewOptionAvailable(String partnerId, String status) {
@@ -390,13 +396,14 @@ public class OnlineVerificationPartnerViewTest extends BaseClass {
 		partnerCertificatePage.clickOnPartnerDomainSelectorDropdownOptionAuth();
 		partnerCertificatePage.uploadCertificateRootCa();
 		partnerCertificatePage.clickonSubmitButtonForAdmin();
-		partnerCertificatePage.clickOnGoBackButton();
+		partnerCertificatePage.continueAfterTrustCertificateSubmitAllowingExisting();
 		partnerCertificatePage.clickOnIntermediateCACertTab();
 		partnerCertificatePage.clickOnIntermediateUploadTrustCertificateButtonInAdmin();
 		partnerCertificatePage.clickOnpartnerDomainSelectorDropdown();
 		partnerCertificatePage.clickOnPartnerDomainSelectorDropdownOptionAuth();
 		partnerCertificatePage.uploadCertificateSubCa();
 		partnerCertificatePage.clickonSubmitButtonForAdmin();
+		partnerCertificatePage.continueAfterTrustCertificateSubmitAllowingExisting();
 		partnerCertificatePage.clickOnHomeButton();
 	}
 

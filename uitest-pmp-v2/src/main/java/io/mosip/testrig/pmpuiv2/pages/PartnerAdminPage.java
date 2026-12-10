@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -647,6 +648,11 @@ public class PartnerAdminPage extends BasePage {
 
 	public void clickOnActionsButton() {
 		clickOnElement(actionsButton);
+	}
+
+	public void clickOnActionsButtonForPartner(String partnerId) {
+		click(By.xpath("//tr[./td[1][normalize-space()=" + xpathLiteral(partnerId)
+				+ "]]//button[starts-with(@id,'partner_list_view')]"));
 	}
 
 	public void clickOnActionsButtonInActivatedPartner() {

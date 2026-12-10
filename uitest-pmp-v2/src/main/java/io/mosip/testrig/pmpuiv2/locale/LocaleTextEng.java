@@ -43,6 +43,14 @@ public class LocaleTextEng {
 	public static final String API_KEY_ACTION_VIEW_OPTION_TEXT = "View";
 	public static final String API_KEY_ACTION_EDIT_EXPIRY_OPTION_TEXT = "Edit Expiry Date";
 	public static final String API_KEY_ACTION_DEACTIVATE_OPTION_TEXT = "Deactivate";
+	public static final String MANUAL_ADJUDICATION_PARTNER_TYPE = "Manual Adjudication Partner";
+	public static final String EMAIL_ALREADY_REGISTERED_ERROR = "The provided email address is already registered. Please provide a different email address.";
+	public static final String USERNAME_ALREADY_EXISTS_ERROR = "Username already exists. Enter a different username";
+	public static final String BIOMETRIC_CONFIGURATION_LIST_TITLE = "Biometric Extractor Provider Configurations";
+	public static final String BIOMETRIC_CONFIGURATION_LIST_TITLE_ALTERNATE = "Biometric Provider Configuration";
+	public static final String BIOMETRIC_CONFIGURATION_VIEW_TITLE = "View Biometric Extractor Provider Configuration";
+	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE = "Map Biometric Extractor Provider";
+	public static final String TRUST_CERTIFICATE_ALREADY_EXISTS_ERROR = "The certificate already exists. Please upload another certificate";
 	public static final String OIDC_PURPOSE_TYPE_LOGIN = "Login";
 	public static final String OIDC_PURPOSE_TYPE_LINK = "Link";
 	public static final String OIDC_PURPOSE_TYPE_VERIFY = "Verify";
