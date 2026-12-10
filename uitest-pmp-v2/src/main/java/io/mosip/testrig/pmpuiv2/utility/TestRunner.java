@@ -119,6 +119,8 @@ public class TestRunner {
 					"io.mosip.testrig.pmpuiv2.testcase.OidcClientAuthPartnerTest");
 			XmlClass oidcClientMultilingualFieldsTest = new XmlClass(
 					"io.mosip.testrig.pmpuiv2.testcase.OidcClientMultilingualFieldsTest");
+			XmlClass oidcClientEditEnhancementsTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.OidcClientEditEnhancementsTest");
 			XmlClass deviceCreationTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.DeviceCreationTest");
 			XmlClass policyGroupTest = new XmlClass("io.mosip.testrig.pmpuiv2.testcase.PolicyGroupTest");
 			XmlClass policyGroupInfiniteScrollTest = new XmlClass(
@@ -231,6 +233,10 @@ public class TestRunner {
 				case "OidcClientMultilingualFieldsTest":
 					addClassIfAbsent(classes, partnerAdminCreation, authPartnerCreation, policyCreationForAuthPartner,
 							oidcClientMultilingualFieldsTest);
+					break;
+				case "OidcClientEditEnhancementsTest":
+					addClassIfAbsent(classes, partnerAdminCreation, authPartnerCreation, policyCreationForAuthPartner,
+							oidcClientEditEnhancementsTest);
 					break;
 				case "DeviceCreationTest":
 					addClassIfAbsent(classes, partnerAdminCreation, devicePartnerCreation, sbiCreationTest,

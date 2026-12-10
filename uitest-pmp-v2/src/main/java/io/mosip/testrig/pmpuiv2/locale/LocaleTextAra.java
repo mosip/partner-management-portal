@@ -51,5 +51,8 @@ public class LocaleTextAra {
 	public static final String BIOMETRIC_CONFIGURATION_VIEW_TITLE = "عرض تكوين مزود مستخرج القياسات الحيوية";
 	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE = "ربط مزود مستخرج القياسات الحيوية";
 	public static final String TRUST_CERTIFICATE_ALREADY_EXISTS_ERROR = "الشهادة موجودة بالفعل. يرجى تحميل شهادة أخرى";
+	public static final String OIDC_PURPOSE_TYPE_LOGIN = "تسجيل الدخول";
+	public static final String OIDC_PURPOSE_TYPE_LINK = "رابط";
+	public static final String OIDC_PURPOSE_TYPE_VERIFY = "التحقق";
 
 }

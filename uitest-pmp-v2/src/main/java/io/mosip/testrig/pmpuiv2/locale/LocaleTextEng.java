@@ -51,5 +51,8 @@ public class LocaleTextEng {
 	public static final String BIOMETRIC_CONFIGURATION_VIEW_TITLE = "View Biometric Extractor Provider Configuration";
 	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE = "Map Biometric Extractor Provider";
 	public static final String TRUST_CERTIFICATE_ALREADY_EXISTS_ERROR = "The certificate already exists. Please upload another certificate";
+	public static final String OIDC_PURPOSE_TYPE_LOGIN = "Login";
+	public static final String OIDC_PURPOSE_TYPE_LINK = "Link";
+	public static final String OIDC_PURPOSE_TYPE_VERIFY = "Verify";
 
 }

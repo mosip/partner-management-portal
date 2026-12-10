@@ -51,5 +51,8 @@ public class LocaleTextFra {
 	public static final String BIOMETRIC_CONFIGURATION_VIEW_TITLE = "Afficher la configuration du fournisseur d'extracteur biométrique";
 	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE = "Associer le fournisseur d'extracteur biométrique";
 	public static final String TRUST_CERTIFICATE_ALREADY_EXISTS_ERROR = "Le certificat existe déjà. Veuillez télécharger un autre certificat.";
+	public static final String OIDC_PURPOSE_TYPE_LOGIN = "Connexion";
+	public static final String OIDC_PURPOSE_TYPE_LINK = "Lien";
+	public static final String OIDC_PURPOSE_TYPE_VERIFY = "Vérifier";
 
 }

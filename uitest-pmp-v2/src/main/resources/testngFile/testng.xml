@@ -21,6 +21,7 @@
 			<class name="io.mosip.testrig.pmpuiv2.testcase.PolicyCreationForAuthPartner" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.OidcClientAuthPartnerTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.OidcClientMultilingualFieldsTest" />
+			<class name="io.mosip.testrig.pmpuiv2.testcase.OidcClientEditEnhancementsTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.ApiKeyAuthPartnerTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.ApiKeyExpirationDateTest" />
 			<class name="io.mosip.testrig.pmpuiv2.testcase.AuthPartnerWithoutCertificateTest" />
