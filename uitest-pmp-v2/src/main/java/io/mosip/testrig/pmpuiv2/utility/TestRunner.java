@@ -119,6 +119,8 @@ public class TestRunner {
 					"io.mosip.testrig.pmpuiv2.testcase.OidcClientAuthPartnerTest");
 			XmlClass oidcClientMultilingualFieldsTest = new XmlClass(
 					"io.mosip.testrig.pmpuiv2.testcase.OidcClientMultilingualFieldsTest");
+			XmlClass oidcClientPartnerViewEnhancementsTest = new XmlClass(
+					"io.mosip.testrig.pmpuiv2.testcase.OidcClientPartnerViewEnhancementsTest");
 			XmlClass oidcClientAdminViewEnhancementsTest = new XmlClass(
 					"io.mosip.testrig.pmpuiv2.testcase.OidcClientAdminViewEnhancementsTest");
 			XmlClass oidcClientEditEnhancementsTest = new XmlClass(
@@ -235,6 +237,10 @@ public class TestRunner {
 				case "OidcClientMultilingualFieldsTest":
 					addClassIfAbsent(classes, partnerAdminCreation, authPartnerCreation, policyCreationForAuthPartner,
 							oidcClientMultilingualFieldsTest);
+					break;
+				case "OidcClientPartnerViewEnhancementsTest":
+					addClassIfAbsent(classes, partnerAdminCreation, authPartnerCreation, policyCreationForAuthPartner,
+							oidcClientPartnerViewEnhancementsTest);
 					break;
 				case "OidcClientAdminViewEnhancementsTest":
 					addClassIfAbsent(classes, partnerAdminCreation, authPartnerCreation, policyCreationForAuthPartner,
