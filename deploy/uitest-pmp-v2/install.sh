@@ -79,6 +79,7 @@ function installing_uitestrig() {
   --set uitestrig.configmaps.uitestrig.apiInternalEndPoint="https://$API_INTERNAL_HOST" \
   --set uitestrig.configmaps.uitestrig.apiEnvUser="$API_INTERNAL_HOST" \
   --set uitestrig.configmaps.uitestrig.PmpPortalPath="https://$PMP_HOST" \
+  --set uitestrig.configmaps.uitestrig.pmpUiv2Url="https://$PMP_HOST" \
   --set uitestrig.configmaps.uitestrig.adminPortalPath="https://$ADMIN_HOST" \
   --set uitestrig.configmaps.uitestrig.residentPortalPath="https://$RESIDENT_HOST" \
   --set uitestrig.configmaps.uitestrig.NS="$NS" \
