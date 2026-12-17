@@ -44,6 +44,8 @@ public class BasePage {
 	protected WebDriver driver;
 	protected static final int STALE_RETRY = 2;
 	protected static final Duration ABSENCE_CHECK_TIMEOUT = Duration.ofSeconds(3);
+	// The Partners list page can be slow to load when the environment holds a large number of partners.
+	protected static final Duration PARTNER_LIST_LOAD_TIMEOUT = Duration.ofSeconds(600);
 	private static final String REDACTED_VALUE = "***";
 	protected static final Logger logger = Logger.getLogger(BasePage.class);
 
@@ -76,6 +78,10 @@ public class BasePage {
 		WaitUtil.waitForVisibility(driver, element);
 	}
 
+	public void waitForElementVisible(WebElement element, Duration timeout) {
+		WaitUtil.waitForVisibility(driver, element, timeout);
+	}
+
 	protected void waitForElementClickable(WebElement element) {
 		WaitUtil.waitForClickability(driver, element);
 	}
@@ -101,6 +107,7 @@ public class BasePage {
 				LogUtil.step("Stale element detected. Retry " + attempts + "/" + STALE_RETRY);
 			} catch (ElementClickInterceptedException intercepted) {
 				LogUtil.step("Click intercepted. Falling back to JS click.");
+				logInterceptDetails(intercepted);
 				jsClick(element);
 				return;
 			} catch (ElementNotInteractableException ei) {
@@ -143,6 +150,7 @@ public class BasePage {
 
 			} catch (ElementClickInterceptedException intercepted) {
 				LogUtil.step("Click intercepted. Falling back to JS click.");
+				logInterceptDetails(intercepted);
 				jsClick(locator);
 				return;
 			} catch (ElementNotInteractableException e) {
@@ -375,6 +383,18 @@ public class BasePage {
 		LogUtil.verify("Checking is element is displayed: ", element);
 		try {
 			WaitUtil.waitForVisibility(driver, element);
+			return true;
+		} catch (Exception e) {
+			LogUtil.error("isElementDisplayed failed: " + e.getClass().getSimpleName());
+			takeScreenshot();
+			return false;
+		}
+	}
+
+	protected boolean isElementDisplayed(WebElement element, Duration timeout) {
+		LogUtil.verify("Checking is element is displayed: ", element);
+		try {
+			WaitUtil.waitForVisibility(driver, element, timeout);
 			return true;
 		} catch (Exception e) {
 			LogUtil.error("isElementDisplayed failed: " + e.getClass().getSimpleName());
@@ -799,6 +819,14 @@ public class BasePage {
 		js.executeScript("window.scrollTo(0, 0);");
 	}
 
+	// Selenium's message names the element that received the click ("Other element would receive the click: ...").
+	private void logInterceptDetails(ElementClickInterceptedException intercepted) {
+		String message = intercepted.getMessage();
+		if (message != null) {
+			LogUtil.step("Intercept details: " + message.split("\\R", 2)[0]);
+		}
+	}
+
 	protected void takeScreenshot() {
 		try {
 			String base64Image = Screenshot.ClickScreenshot(driver);
@@ -866,8 +894,66 @@ public class BasePage {
 		}
 	}
 
+	/**
+	 * Searches the shared PMS policy group selector and picks the group. Opening it loads an unfiltered page, and the
+	 * UI does not cancel that request: if the user types before it returns, the late unfiltered response can replace
+	 * the search results. So wait for the first list before typing, and reopen once (which repeats the search) if the
+	 * group still does not show.
+	 */
+	protected void selectFromPolicyGroupSelector(WebElement dropdown, WebElement searchInput, String value) {
+		clickOnElement(dropdown);
+		isElementDisplayedQuick(By.id("policy_group_selector_option_button_1"), PARTNER_LIST_LOAD_TIMEOUT);
+		clearTextBox(searchInput);
+		enter(searchInput, value);
+
+		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
+		if (!isElementDisplayedQuick(policyGroupOption, Duration.ofSeconds(30))) {
+			LogUtil.step("Policy group '" + value + "' not listed yet. Reopening the selector to repeat the search.");
+			clickOnElement(dropdown);
+			clickOnElement(dropdown);
+		}
+		try {
+			waitScrollAndClick(policyGroupOption);
+		} catch (TimeoutException | NoSuchElementException e) {
+			throw new NoSuchElementException("Failed to select policy group: " + value, e);
+		}
+	}
+
+	/**
+	 * Waits for an element to become enabled, for controls the UI enables only after asynchronous work (for example
+	 * reading a large uploaded file). Use only where "enabled" is the expected outcome.
+	 */
+	protected boolean waitUntilEnabled(WebElement element) {
+		LogUtil.verify("Waiting for element to be enabled: ", element);
+		try {
+			new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+					.ignoring(StaleElementReferenceException.class)
+					.until(d -> element.isDisplayed() && element.isEnabled());
+			return true;
+		} catch (TimeoutException timeout) {
+			LogUtil.error("Element did not become enabled within timeout");
+			takeScreenshot();
+			return false;
+		}
+	}
+
+	/**
+	 * Waits for the named row (policy or policy group) to show "Deactivated". The UI updates the row only when the
+	 * server confirms, so leaving the page before this can interrupt or hide the deactivation.
+	 */
+	public boolean waitForRowDeactivated(String name) {
+		By deactivatedRow = By.xpath("//td[normalize-space()='" + name
+				+ "']/parent::tr//div[normalize-space()='Deactivated']");
+		boolean deactivated = isElementDisplayedQuick(deactivatedRow, PARTNER_LIST_LOAD_TIMEOUT);
+		if (!deactivated) {
+			takeScreenshot();
+		}
+		return deactivated;
+	}
+
 	public void waitScrollAndClick(By option) {
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+		// Dropdown options (policy groups, partner IDs) come from API calls that can be slow on large environments.
+		WebDriverWait wait = new WebDriverWait(driver, PARTNER_LIST_LOAD_TIMEOUT);
 		for (int attempt = 1; ; attempt++) {
 			try {
 				WebElement el = wait.until(ExpectedConditions.visibilityOfElementLocated(option));
@@ -880,6 +966,10 @@ public class BasePage {
 					throw stale;
 				}
 				LogUtil.step("Option went stale while selecting. Retry " + attempt + "/" + STALE_RETRY);
+			} catch (TimeoutException timeout) {
+				LogUtil.error("Dropdown option not shown within timeout: " + option);
+				takeScreenshot();
+				throw timeout;
 			}
 		}
 	}

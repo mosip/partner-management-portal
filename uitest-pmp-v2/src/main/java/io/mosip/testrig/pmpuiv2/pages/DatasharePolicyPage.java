@@ -827,19 +827,7 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public void selectPolicyGroupDropdown(String value) {
-
-		clickOnElement(policyGroupDropdown);
-		clearTextBox(policyGroupDropdownSearchInput);
-		enter(policyGroupDropdownSearchInput, value);
-
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-
-		try {
-			waitScrollAndClick(policyGroupOption);
-		} catch (TimeoutException | NoSuchElementException e) {
-			logger.warn("Policy group not found: " + value);
-			throw new NoSuchElementException("Failed to select policy group: " + value, e);
-		}
+		selectFromPolicyGroupSelector(policyGroupDropdown, policyGroupDropdownSearchInput, value);
 	}
 
 	public void enterDeactivatedPolicyGroup(String value) {
@@ -997,6 +985,12 @@ public class DatasharePolicyPage extends BasePage {
 
 	public void clickOnActionButton() {
 		clickOnElement(actionButton);
+	}
+
+	public void clickOnActionButtonOfPolicy(String policyName) {
+		By threeDotsButton = By.xpath(
+				"//td[normalize-space()='" + policyName + "']/parent::tr//button[contains(@id,'policies_list_view')]");
+		click(threeDotsButton);
 	}
 
 	public void clickOnPublishButton() {
@@ -1173,7 +1167,8 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public boolean isPolicyDataBoxEnabled() {
-		return isElementEnabled(policyDataBox);
+		// The box stays disabled until the UI has read the uploaded policy file
+		return waitUntilEnabled(policyDataBox);
 	}
 
 	public boolean isPolicyDataBoxEnabledQuick() {
@@ -1246,6 +1241,8 @@ public class DatasharePolicyPage extends BasePage {
 
 	public void clickOnClonePolicyGroupDropdown() {
 		clickOnElement(clonePolicyGroupDropdown);
+		// Typing before the unfiltered list arrives lets that slower response overwrite the search results
+		isElementDisplayedQuick(By.id("policy_group_selector_option_button_1"), PARTNER_LIST_LOAD_TIMEOUT);
 	}
 
 	public boolean isClonePolicyGroupSearchInputDisplayed() {
@@ -1266,19 +1263,11 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public void selectPolicyGroupForClone(String value) {
-		clickOnElement(clonePolicyGroupDropdown);
-		clickOnElement(clonePolicyGroupDropdownSearchInput);
-		enter(clonePolicyGroupDropdownSearchInput, value);
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-		click(policyGroupOption);
+		selectFromPolicyGroupSelector(clonePolicyGroupDropdown, clonePolicyGroupDropdownSearchInput, value);
 	}
 
 	public void selectValidPolicyGroupForClone(String value) {
-		clickOnElement(clonePolicyGroupDropdown);
-		clickOnElement(clonePolicyGroupDropdownSearchInput);
-		enter(clonePolicyGroupDropdownSearchInput, value);
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-		click(policyGroupOption);
+		selectFromPolicyGroupSelector(clonePolicyGroupDropdown, clonePolicyGroupDropdownSearchInput, value);
 	}
 
 	public boolean isClonePolicyButtonAvailable() {

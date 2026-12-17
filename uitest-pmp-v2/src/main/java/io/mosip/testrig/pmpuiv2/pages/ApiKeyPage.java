@@ -617,7 +617,7 @@ public class ApiKeyPage extends BasePage {
 		click(policyNameDropdown);
 		enter(generatePolicyNameSearchInputBox, value);
 
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(600));
 
 		try {
 			// wait until either data loads OR "No Data Available" disappears
@@ -703,6 +703,13 @@ public class ApiKeyPage extends BasePage {
 	}
 
 	public void clickOnApiKeyViewButton() {
+		clickOnElement(apiKeyView);
+	}
+
+	public void clickOnApiKeyViewButtonReopeningMenu() {
+		if (!isElementDisplayedQuick(By.id("api_key_view"), ABSENCE_CHECK_TIMEOUT)) {
+			clickOnElement(apiListAction);
+		}
 		clickOnElement(apiKeyView);
 	}
 

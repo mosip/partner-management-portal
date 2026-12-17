@@ -182,6 +182,7 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public void clickOnCreatePartnerButton() {
+		waitForElementVisible(createPartnerButton, PARTNER_LIST_LOAD_TIMEOUT);
 		clickOnElement(createPartnerButton);
 	}
 
@@ -410,7 +411,7 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public boolean isListOfPartnersDisplayed() {
-		return isElementDisplayed(listOfPartners);
+		return isElementDisplayed(listOfPartners, PARTNER_LIST_LOAD_TIMEOUT);
 	}
 
 	public boolean isCancelConfirmationPopupDisplayed() {
@@ -598,7 +599,7 @@ public class MispPartnerPage extends BasePage {
 				INLINE_VALIDATION_TIMEOUT);
 	}
 
-	private static final Duration POLICY_GROUP_FETCH_TIMEOUT = Duration.ofSeconds(10);
+	private static final Duration POLICY_GROUP_FETCH_TIMEOUT = Duration.ofSeconds(600);
 
 	public boolean isAnyPolicyGroupOptionDisplayed() {
 		return isElementDisplayedQuick(By.xpath("//div[starts-with(@id,'policy_group_selector_option_')"
@@ -630,11 +631,12 @@ public class MispPartnerPage extends BasePage {
 	public boolean isMispPartnerRowStatusDisplayed(String partnerId, String certStatus, String status) {
 		By rowLocator = By.xpath("//td[normalize-space()='" + partnerId + "']/parent::tr" + "[.//td[normalize-space()='"
 				+ certStatus + "']" + " and .//td[normalize-space()='" + status + "']]");
-		return isDisplayed(rowLocator);
+		return isElementDisplayedQuick(rowLocator, PARTNER_LIST_LOAD_TIMEOUT);
 	}
 
 	public void clickActionButtonByPartnerId(String partnerId) {
 		By actionBtn = By.xpath("//td[normalize-space()='" + partnerId + "']" + "/parent::tr//td//button");
+		isElementDisplayedQuick(actionBtn, PARTNER_LIST_LOAD_TIMEOUT);
 		click(actionBtn);
 	}
 

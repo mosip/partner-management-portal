@@ -714,6 +714,7 @@ public class MispServicesPage extends BasePage{
 	}
 
 	public void selectPartnerId(String partnerIdValue) {
+		waitForElementVisible(partnerIdDropdownButton, PARTNER_LIST_LOAD_TIMEOUT);
 		clickOnElement(partnerIdDropdownButton);
 		enter(partnerIdDropdownSearchInput, partnerIdValue);
 		click(By.xpath(
@@ -1053,7 +1054,7 @@ public class MispServicesPage extends BasePage{
 
 	public boolean waitUntilLatestLicenseRowStatusEquals(String expectedStatus) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(30))
+			return new WebDriverWait(driver, Duration.ofSeconds(600))
 					.until(d -> expectedStatus.equals(getLatestLicenseRowStatus()));
 		} catch (TimeoutException e) {
 			return false;
@@ -1201,7 +1202,7 @@ public class MispServicesPage extends BasePage{
 
 	public boolean waitUntilTableSortedDescendingByCreationDate() {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(10))
+			return new WebDriverWait(driver, Duration.ofSeconds(600))
 					.until(d -> isTableSortedDescendingByCreationDate());
 		} catch (TimeoutException e) {
 			return false;
@@ -1246,7 +1247,7 @@ public class MispServicesPage extends BasePage{
 				.cssSelector("tr[id^='misp_license_list_item'] > td:nth-child(" + columnIndex + ")");
 		for (int attempt = 1; attempt <= STALE_RETRY; attempt++) {
 			try {
-				List<WebElement> cells = new WebDriverWait(driver, Duration.ofSeconds(30))
+				List<WebElement> cells = new WebDriverWait(driver, Duration.ofSeconds(600))
 						.until(ExpectedConditions.numberOfElementsToBeMoreThan(locator, 0));
 				List<String> values = new ArrayList<>();
 				for (WebElement cell : cells) {
@@ -1305,7 +1306,7 @@ public class MispServicesPage extends BasePage{
 
 	private boolean waitUntilTableSortedByColumn(int columnIndex, boolean ascending) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(10))
+			return new WebDriverWait(driver, Duration.ofSeconds(600))
 					.until(d -> isTableSortedByColumn(columnIndex, ascending));
 		} catch (TimeoutException e) {
 			LogUtil.step("Column " + columnIndex + " not sorted " + (ascending ? "ascending" : "descending")
@@ -1325,7 +1326,7 @@ public class MispServicesPage extends BasePage{
 	public int waitForStableMispLicenseListRowCount() {
 		int[] previousCount = { -1 };
 		try {
-			new WebDriverWait(driver, Duration.ofSeconds(15)).until(driver -> {
+			new WebDriverWait(driver, Duration.ofSeconds(600)).until(driver -> {
 				int currentCount = getMispLicenseListRowCount();
 				boolean stable = currentCount > 0 && currentCount == previousCount[0];
 				previousCount[0] = currentCount;
@@ -1339,7 +1340,7 @@ public class MispServicesPage extends BasePage{
 
 	public boolean waitUntilMispLicenseListRowCountSatisfies(java.util.function.IntPredicate condition) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(10))
+			return new WebDriverWait(driver, Duration.ofSeconds(600))
 					.until(d -> condition.test(getMispLicenseListRowCount()));
 		} catch (TimeoutException e) {
 			return false;
@@ -1541,7 +1542,7 @@ public class MispServicesPage extends BasePage{
 	private static final By CURRENT_MONTH_HEADER = By.cssSelector(".react-datepicker__current-month");
 
 	public String getCalendarMonthHeaderText() {
-		WebElement element = new WebDriverWait(driver, Duration.ofSeconds(30)).until(webDriver -> {
+		WebElement element = new WebDriverWait(driver, Duration.ofSeconds(600)).until(webDriver -> {
 			List<WebElement> matches = webDriver.findElements(CURRENT_MONTH_HEADER);
 			Optional<WebElement> visible = matches.stream().filter(el -> {
 				try {

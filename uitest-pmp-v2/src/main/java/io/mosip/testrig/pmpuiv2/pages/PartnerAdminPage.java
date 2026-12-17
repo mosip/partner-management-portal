@@ -25,7 +25,7 @@ import io.mosip.testrig.pmpuiv2.utility.WaitUtil;
 public class PartnerAdminPage extends BasePage {
 
 	private static final Duration SHORT_ABSENCE_TIMEOUT = Duration.ofSeconds(3);
-	private static final Duration LIST_LOAD_TIMEOUT = Duration.ofSeconds(20);
+	private static final Duration LIST_LOAD_TIMEOUT = PARTNER_LIST_LOAD_TIMEOUT;
 	private static final int POPUP_CENTRING_TOLERANCE_PX = 2;
 	private static final int STALE_READ_RETRY = 3;
 
@@ -341,7 +341,7 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public boolean isSubTitleListDisplayed() {
-		return isElementDisplayed(subTitleList);
+		return isElementDisplayed(subTitleList, PARTNER_LIST_LOAD_TIMEOUT);
 
 	}
 
@@ -444,6 +444,8 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public void clickOnFilterButton() {
+		// After "Reset Filter" the full partner list reloads, which can take a while on large environments.
+		waitForElementVisible(filterbtnTrigger, PARTNER_LIST_LOAD_TIMEOUT);
 		clickOnElement(filterbtnTrigger);
 	}
 
@@ -480,7 +482,7 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public boolean isTabularFieldDisplayed() {
-		return isElementDisplayed(subTitleList);
+		return isElementDisplayed(subTitleList, PARTNER_LIST_LOAD_TIMEOUT);
 	}
 
 	public void clickOnPartnerTypeDropdown() {
@@ -504,7 +506,7 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public boolean isAuthenticationPartnerCellDisplayed() {
-		return isElementDisplayed(authenticationPartnerCell);
+		return isElementDisplayed(authenticationPartnerCell, PARTNER_LIST_LOAD_TIMEOUT);
 	}
 
 	public boolean isPartnerIdSearchBarDisplayed() {
@@ -552,6 +554,7 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public void clickOnActionsButton() {
+		waitForElementVisible(actionsButton, PARTNER_LIST_LOAD_TIMEOUT);
 		clickOnElement(actionsButton);
 	}
 
@@ -1014,7 +1017,7 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public boolean isSubTitleOfTabularViewsDisplayed() {
-		return isElementDisplayed(tabularViewsSubtitle);
+		return isElementDisplayed(tabularViewsSubtitle, PARTNER_LIST_LOAD_TIMEOUT);
 	}
 
 	public boolean isPrefixOfPagesDisplayed() {

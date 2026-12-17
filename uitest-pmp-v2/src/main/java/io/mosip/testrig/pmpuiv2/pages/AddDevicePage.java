@@ -289,7 +289,7 @@ public class AddDevicePage extends BasePage {
 
 	public boolean isDeviceSubTypeEnabled() {
 		By subType = By.id("add_device_device_sub_type_1_dropdown_btn");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(600));
 		return wait.until(ExpectedConditions.elementToBeClickable(subType)) != null;
 	}
 

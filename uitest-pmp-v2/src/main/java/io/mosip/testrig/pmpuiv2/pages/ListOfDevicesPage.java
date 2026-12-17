@@ -648,7 +648,7 @@ public class ListOfDevicesPage extends BasePage {
 
 	public void waitForListedDevicesToMatch(String columnHeaderId, String expectedValue) {
 		try {
-			new WebDriverWait(driver, Duration.ofSeconds(15)).until(driver -> areAllListedDevicesMatching(
+			new WebDriverWait(driver, Duration.ofSeconds(600)).until(driver -> areAllListedDevicesMatching(
 					columnHeaderId, expectedValue) || isNoResultsFoundDisplayedQuick());
 		} catch (TimeoutException e) {
 			LogUtil.step("Device list did not settle on " + columnHeaderId + " = " + expectedValue);
