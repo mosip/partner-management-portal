@@ -768,8 +768,6 @@ public class OidcClientPage extends BasePage {
 		enter(createOidcPolicyNameSearchInput, value);
 		By option = By.xpath("//button[starts-with(@id,'create_oidc_policy_name_option') "
 				+ "and .//span[normalize-space(text())='" + value + "']]");
-		// The options arrive from the server after the partner is chosen. Carrying on without one leaves Submit
-		// disabled and the test fails later for an unrelated-looking reason, so wait and fail here instead.
 		if (!isElementDisplayedQuick(option, PARTNER_LIST_LOAD_TIMEOUT)) {
 			takeScreenshot();
 			throw new NoSuchElementException("Policy name not listed in the OIDC client form: " + value);

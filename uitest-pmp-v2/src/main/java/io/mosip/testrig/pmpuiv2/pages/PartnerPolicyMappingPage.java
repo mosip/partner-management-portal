@@ -467,10 +467,6 @@ public class PartnerPolicyMappingPage extends BasePage {
 		clickOnElement(applyFilterButton);
 	}
 
-	/**
-	 * Waits until the first row of the list belongs to the given partner, i.e. the filtered results have
-	 * replaced the unfiltered list. Returns false if that does not happen within the list load timeout.
-	 */
 	public boolean waitForFirstRowOfPartner(String partnerId) {
 		return isElementDisplayedQuick(
 				By.xpath("//tr[@id='partner_list_item1'][td[normalize-space()='" + partnerId + "']]"),
@@ -1039,13 +1035,7 @@ public class PartnerPolicyMappingPage extends BasePage {
 		By partnerTypeOption = By
 				.xpath("//button[contains(@id,'request_policy_partner_type_option') and text()='" + partnerType + "']");
 		click(partnerTypeOption);
-		// Choosing a partner type makes the UI fetch every approved partner of that type and hide the whole form
-		// behind a loading spinner until it returns (RequestPolicy.js fetchPartnerList). This is slow on
-		// environments with many partners, so wait for the form to come back before the next step.
 		waitForElementVisible(requestPolicyPartnerIdDropdown, PARTNER_LIST_LOAD_TIMEOUT);
-		// If the partner lookup takes longer than the UI's own request timeout (axiosTimeout, 3 min by default),
-		// the app tries to open its error page and the "Your changes will be lost" prompt covers the form. The
-		// partner list was never loaded, so fail here with the real reason instead of on a blocked click.
 		if (isElementDisplayedQuick(By.id("blocker_prompt_description"), Duration.ofSeconds(2))) {
 			takeScreenshot();
 			throw new IllegalStateException("Partner list for partner type '" + partnerType
@@ -1072,11 +1062,6 @@ public class PartnerPolicyMappingPage extends BasePage {
 		}
 	}
 
-	/**
-	 * Opens the Partner ID dropdown and makes sure its search box is shown. The button toggles the list, and right
-	 * after the (slow) partner list load the form can re-render or be briefly covered, so a single click may not
-	 * open it. Clicks only while the search box is not visible, so an already open dropdown is not closed.
-	 */
 	private void openPartnerIdDropdown() {
 		By searchInput = By.id("request_policy_partner_id_search_input");
 		for (int attempt = 1; attempt <= 3; attempt++) {
@@ -1089,7 +1074,6 @@ public class PartnerPolicyMappingPage extends BasePage {
 			}
 			LogUtil.step("Partner ID dropdown did not open. Retry " + attempt + "/3");
 		}
-		// Still closed: record what the page shows so the cause can be seen in the report.
 		By errorMsg = By.xpath("//*[@id='request_policy_error_msg' or contains(@id,'error_msg')]");
 		if (isElementDisplayedQuick(errorMsg, Duration.ofSeconds(1))) {
 			LogUtil.error("Request Policy page shows an error: " + driver.findElement(errorMsg).getText());
