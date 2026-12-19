@@ -245,14 +245,16 @@ public class PolicyCreationForAuthPartner extends BaseClass {
 		authPolicyPage.clickOnFilterButton();
 		authPolicyPage.enterPolicyNameInFilter(policyNameFilterValue);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(policyNameFilterValue);
 		authPolicyPage.clickOnPolicyPublishButton();
 		authPolicyPage.clickOnPublishPolicyButton();
 		authPolicyPage.clickOnSuccessMsgCloseButton();
 		authPolicyPage.clickOnPublishPolicyCloseButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(policyNameFilterValue);
 		authPolicyPage.clickOnDeactivateButton();
 		authPolicyPage.clickOnDeactivateConfirmButton();
+		assertTrue(authPolicyPage.waitForRowDeactivated(policyNameFilterValue),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 
 	}
 

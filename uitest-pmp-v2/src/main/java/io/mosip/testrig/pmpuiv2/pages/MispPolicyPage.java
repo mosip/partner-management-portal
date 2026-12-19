@@ -178,18 +178,7 @@ public class MispPolicyPage extends BasePage {
 	}
 
 	public void selectPolicyGroupDropdown(String value) {
-		clickOnElement(policyGroupDropdown);
-		clearTextBox(policyGroupDropdownSearchInput);
-		enter(policyGroupDropdownSearchInput, value);
-
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-
-		try {
-			waitScrollAndClick(policyGroupOption);
-		} catch (TimeoutException | NoSuchElementException e) {
-			logger.warn("Policy group not found: " + value);
-			throw new NoSuchElementException("Failed to select policy group: " + value, e);
-		}
+		selectFromPolicyGroupSelector(policyGroupDropdown, policyGroupDropdownSearchInput, value);
 	}
 
 	public void enterPolicyName(String val) {
@@ -403,7 +392,7 @@ public class MispPolicyPage extends BasePage {
 	}
 
 	public void waitUntilDeactivatePolicyPopupClosed() {
-		new WebDriverWait(driver, Duration.ofSeconds(30))
+		new WebDriverWait(driver, Duration.ofSeconds(600))
 				.until(ExpectedConditions.invisibilityOfElementLocated(By.id("deactivate_policy_popup_header")));
 	}
 

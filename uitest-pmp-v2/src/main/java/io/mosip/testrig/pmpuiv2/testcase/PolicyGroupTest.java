@@ -171,6 +171,8 @@ public class PolicyGroupTest extends BaseClass {
 				GlobalConstants.isPolicyGroupDeactivateButtonDisplayed);
 		policygroupPage.clickOnDeactivateButton();
 		policygroupPage.clickOnDeactivateConfirmButton();
+		assertTrue(policygroupPage.waitForRowDeactivated(GlobalConstants.DEACTIVATE_POLICYGROUP),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 
 		policygroupPage.clickOnFilterResetButton();
 		policygroupPage.clickOnFilterButton();

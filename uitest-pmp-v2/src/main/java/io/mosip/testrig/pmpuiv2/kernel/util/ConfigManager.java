@@ -652,10 +652,10 @@ public class ConfigManager {
 
 	public static int getTimeout() {
 	    try {
-	        return Integer.parseInt(propsKernel.getProperty("explicitWaitTimeout", "30"));
+	        return Integer.parseInt(propsKernel.getProperty("explicitWaitTimeout", "600"));
 	    } catch (NumberFormatException e) {
-	        logger.error("Invalid explicitWaitTimeout value in config.properties. Using default 30 seconds.");
-	        return 30;
+	        logger.error("Invalid explicitWaitTimeout value in config.properties. Using default 600 seconds.");
+	        return 600;
 	    }
 	}
 

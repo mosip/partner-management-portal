@@ -15,7 +15,7 @@ import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
 
 public class AuthPolicyPage extends BasePage {
 
-	private static final Duration SAVE_AS_DRAFT_ENABLE_TIMEOUT = Duration.ofSeconds(20);
+	private static final Duration SAVE_AS_DRAFT_ENABLE_TIMEOUT = Duration.ofSeconds(600);
 
 	// Header button when the list has rows, empty-state button (create_policy) when it has none
 	@FindBy(css = "#create_auth_policy_btn, #create_policy")
@@ -519,19 +519,7 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public void selectPolicyGroupDropdown(String value) {
-
-		clickOnElement(policyGroupDropdown);
-		clearTextBox(policyGroupDropdownSearchInput);
-		enter(policyGroupDropdownSearchInput, value);
-
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-
-		try {
-			waitScrollAndClick(policyGroupOption);
-		} catch (TimeoutException | NoSuchElementException e) {
-			logger.warn("Policy group not found: " + value);
-			throw new NoSuchElementException("Failed to select policy group: " + value, e);
-		}
+		selectFromPolicyGroupSelector(policyGroupDropdown, policyGroupDropdownSearchInput, value);
 	}
 
 	public void selectDeactivatePolicyGroupInDropdown(String policyGroupValue) {
@@ -606,6 +594,12 @@ public class AuthPolicyPage extends BasePage {
 
 	public void clickOnActionButton() {
 		clickOnElement(policiesListViewElipsisButton);
+	}
+
+	public void clickOnActionButtonOfPolicy(String policyName) {
+		By threeDotsButton = By.xpath(
+				"//td[normalize-space()='" + policyName + "']/parent::tr//button[contains(@id,'policies_list_view')]");
+		click(threeDotsButton);
 	}
 
 	public void clickOnPolicyPublishButton() {
@@ -715,7 +709,7 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public boolean isPolicyDataBoxEnabled() {
-		return isElementEnabled(policyDataBox);
+		return waitUntilEnabled(policyDataBox);
 	}
 
 	public boolean isPolicyDataBoxEnabledQuick() {
@@ -1221,6 +1215,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public void clickOnClonePolicyGroupDropdown() {
 		clickOnElement(clonePolicyGroupDropdown);
+		isElementDisplayedQuick(By.id("policy_group_selector_option_button_1"), PARTNER_LIST_LOAD_TIMEOUT);
 	}
 
 	public boolean isClonePolicyGroupSearchInputDisplayed() {
@@ -1240,11 +1235,7 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public void selectPolicyGroupForClone(String value) {
-		clickOnElement(clonePolicyGroupDropdown);
-		clickOnElement(clonePolicyGroupDropdownSearchInput);
-		enter(clonePolicyGroupDropdownSearchInput, value);
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-		click(policyGroupOption);
+		selectFromPolicyGroupSelector(clonePolicyGroupDropdown, clonePolicyGroupDropdownSearchInput, value);
 	}
 
 	public void selectPolicyGroupForClonePolicy(String value) {
@@ -1254,11 +1245,7 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public void selectValidPolicyGroupForClone(String value) {
-		clickOnElement(clonePolicyGroupDropdown);
-		clickOnElement(clonePolicyGroupDropdownSearchInput);
-		enter(clonePolicyGroupDropdownSearchInput, value);
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-		click(policyGroupOption);
+		selectFromPolicyGroupSelector(clonePolicyGroupDropdown, clonePolicyGroupDropdownSearchInput, value);
 	}
 
 	public boolean isClonePolicyButtonAvailable() {

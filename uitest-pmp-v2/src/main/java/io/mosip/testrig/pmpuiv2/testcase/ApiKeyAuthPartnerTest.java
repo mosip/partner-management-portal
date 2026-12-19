@@ -145,7 +145,7 @@ public class ApiKeyAuthPartnerTest extends BaseClass {
 		apiKeyPage.clickOnDeactivateButton();
 		assertFalse(apiKeyPage.isApiKeyDeactivatePopupDisplayedQuick(),
 				GlobalConstants.isApiKeyDeactivateConfirmationTextDisplayed);
-		apiKeyPage.clickOnApiKeyViewButton();
+		apiKeyPage.clickOnApiKeyViewButtonReopeningMenu();
 		assertTrue(apiKeyPage.isApiKeyStatusDeactivatedDisplayed(), GlobalConstants.isApiKeyStatusDeactivated);
 		apiKeyPage.clickOnViewApiKeyBackButton();
 
