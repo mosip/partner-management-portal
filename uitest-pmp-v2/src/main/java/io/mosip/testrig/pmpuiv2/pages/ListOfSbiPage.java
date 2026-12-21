@@ -1,6 +1,5 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -13,7 +12,6 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
-import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
 import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 import io.mosip.testrig.pmpuiv2.utility.LogUtil;
 
@@ -500,7 +498,7 @@ public class ListOfSbiPage extends BasePage {
 
 	public boolean isApproveOrRejectSbiPopupDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//p[text()='Do you want to Approve or Reject the SBI?']"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isApproveOrRejectSbiPopupSubtitleDisplayed() {
@@ -637,7 +635,7 @@ public class ListOfSbiPage extends BasePage {
 		By dateCellLocator = By.xpath("//tr[@id='sbi_list_item1']/td[5]");
 
 		try {
-			WebElement dateCell = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			WebElement dateCell = explicitWait()
 					.until(ExpectedConditions.visibilityOfElementLocated(dateCellLocator));
 
 			String browserTime = dateCell.getText().trim();
@@ -659,7 +657,7 @@ public class ListOfSbiPage extends BasePage {
 		By expiryDateCell = By.xpath("//tr[@id='sbi_list_item1']/td[6]");
 
 		try {
-			WebElement dateCell = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			WebElement dateCell = explicitWait()
 					.until(ExpectedConditions.visibilityOfElementLocated(expiryDateCell));
 
 			String browserTime = dateCell.getText().trim();
@@ -799,7 +797,7 @@ public class ListOfSbiPage extends BasePage {
 
 	public boolean isLinkedDevicesListDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//p[contains(text(), 'List of Linked Devices')]"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public void clickOnBackIconOfLinkedDevices() {

@@ -427,7 +427,6 @@ public class MispServicesPage extends BasePage{
 	@FindBy(id = "deactivate_submit_btn")
 	private WebElement deactivateSubmitButton;
 
-	private static final Duration POPUP_CHECK_TIMEOUT = Duration.ofSeconds(3);
 
 	public MispServicesPage(WebDriver driver) {
 		super(driver);
@@ -479,7 +478,7 @@ public class MispServicesPage extends BasePage{
 	}
 
 	public boolean isMispLicenseFilterResetButtonDisplayed() {
-		return isElementDisplayedQuick(By.id("filter_reset_btn"), POPUP_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("filter_reset_btn"), absenceCheckTime());
 	}
 
 	public boolean areMispFilterTextFieldsGenuineInputs() {
@@ -714,7 +713,7 @@ public class MispServicesPage extends BasePage{
 	}
 
 	public void selectPartnerId(String partnerIdValue) {
-		waitForElementVisible(partnerIdDropdownButton, PARTNER_LIST_LOAD_TIMEOUT);
+		waitForElementVisible(partnerIdDropdownButton);
 		clickOnElement(partnerIdDropdownButton);
 		enter(partnerIdDropdownSearchInput, partnerIdValue);
 		click(By.xpath(
@@ -874,7 +873,7 @@ public class MispServicesPage extends BasePage{
 	}
 
 	public boolean isMispLicenseKeyPopupDisplayed() {
-		return isElementDisplayedQuick(By.id("copy_id_close_btn"), POPUP_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("copy_id_close_btn"), absenceCheckTime());
 	}
 
 	public String getCopyIdPopupTitleText() {
@@ -1054,7 +1053,7 @@ public class MispServicesPage extends BasePage{
 
 	public boolean waitUntilLatestLicenseRowStatusEquals(String expectedStatus) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(600))
+			return explicitWait()
 					.until(d -> expectedStatus.equals(getLatestLicenseRowStatus()));
 		} catch (TimeoutException e) {
 			return false;
@@ -1137,7 +1136,7 @@ public class MispServicesPage extends BasePage{
 	}
 
 	public boolean isMispLicenseListEyeIconPresentForRow(int rowIndex) {
-		return isElementDisplayedQuick(By.id("misp_license_show_copy_popup_btn" + rowIndex), POPUP_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("misp_license_show_copy_popup_btn" + rowIndex), absenceCheckTime());
 	}
 
 	private static final String LICENSE_ROW_ACTIVE_TEXT_COLOR = "rgb(25,25,25)";
@@ -1202,7 +1201,7 @@ public class MispServicesPage extends BasePage{
 
 	public boolean waitUntilTableSortedDescendingByCreationDate() {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(600))
+			return explicitWait()
 					.until(d -> isTableSortedDescendingByCreationDate());
 		} catch (TimeoutException e) {
 			return false;
@@ -1218,8 +1217,8 @@ public class MispServicesPage extends BasePage{
 				return false;
 			}
 		}
-		return !isElementDisplayedQuick(By.id("action_asc_icon"), POPUP_CHECK_TIMEOUT)
-				&& !isElementDisplayedQuick(By.id("mispLicenseKey_asc_icon"), POPUP_CHECK_TIMEOUT);
+		return !isElementDisplayedQuick(By.id("action_asc_icon"), absenceCheckTime())
+				&& !isElementDisplayedQuick(By.id("mispLicenseKey_asc_icon"), absenceCheckTime());
 	}
 
 	public void clickOnSortAscIcon(String columnId) {
@@ -1247,7 +1246,7 @@ public class MispServicesPage extends BasePage{
 				.cssSelector("tr[id^='misp_license_list_item'] > td:nth-child(" + columnIndex + ")");
 		for (int attempt = 1; attempt <= STALE_RETRY; attempt++) {
 			try {
-				List<WebElement> cells = new WebDriverWait(driver, Duration.ofSeconds(600))
+				List<WebElement> cells = explicitWait()
 						.until(ExpectedConditions.numberOfElementsToBeMoreThan(locator, 0));
 				List<String> values = new ArrayList<>();
 				for (WebElement cell : cells) {
@@ -1306,7 +1305,7 @@ public class MispServicesPage extends BasePage{
 
 	private boolean waitUntilTableSortedByColumn(int columnIndex, boolean ascending) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(600))
+			return explicitWait()
 					.until(d -> isTableSortedByColumn(columnIndex, ascending));
 		} catch (TimeoutException e) {
 			LogUtil.step("Column " + columnIndex + " not sorted " + (ascending ? "ascending" : "descending")
@@ -1326,7 +1325,7 @@ public class MispServicesPage extends BasePage{
 	public int waitForStableMispLicenseListRowCount() {
 		int[] previousCount = { -1 };
 		try {
-			new WebDriverWait(driver, Duration.ofSeconds(600)).until(driver -> {
+			explicitWait().until(driver -> {
 				int currentCount = getMispLicenseListRowCount();
 				boolean stable = currentCount > 0 && currentCount == previousCount[0];
 				previousCount[0] = currentCount;
@@ -1340,7 +1339,7 @@ public class MispServicesPage extends BasePage{
 
 	public boolean waitUntilMispLicenseListRowCountSatisfies(java.util.function.IntPredicate condition) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(600))
+			return explicitWait()
 					.until(d -> condition.test(getMispLicenseListRowCount()));
 		} catch (TimeoutException e) {
 			return false;
@@ -1352,7 +1351,7 @@ public class MispServicesPage extends BasePage{
 	}
 
 	public boolean isViewMispLicenseKeyDetailsPageDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("misp_license_key_details_expiry_date_context"), POPUP_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("misp_license_key_details_expiry_date_context"), absenceCheckTime());
 	}
 
 	public String getViewMispLicenseKeyDetailsStatusText() {
@@ -1542,7 +1541,7 @@ public class MispServicesPage extends BasePage{
 	private static final By CURRENT_MONTH_HEADER = By.cssSelector(".react-datepicker__current-month");
 
 	public String getCalendarMonthHeaderText() {
-		WebElement element = new WebDriverWait(driver, Duration.ofSeconds(600)).until(webDriver -> {
+		WebElement element = explicitWait().until(webDriver -> {
 			List<WebElement> matches = webDriver.findElements(CURRENT_MONTH_HEADER);
 			Optional<WebElement> visible = matches.stream().filter(el -> {
 				try {
@@ -1678,7 +1677,7 @@ public class MispServicesPage extends BasePage{
 	}
 
 	public boolean isDeactivatePopupHeaderDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("deactivate_popup_header"), POPUP_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("deactivate_popup_header"), absenceCheckTime());
 	}
 }
 

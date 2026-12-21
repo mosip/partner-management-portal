@@ -1,6 +1,5 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
-import java.time.Duration;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -15,7 +14,6 @@ import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
 
 public class AuthPolicyPage extends BasePage {
 
-	private static final Duration SAVE_AS_DRAFT_ENABLE_TIMEOUT = Duration.ofSeconds(600);
 
 	// Header button when the list has rows, empty-state button (create_policy) when it has none
 	@FindBy(css = "#create_auth_policy_btn, #create_policy")
@@ -524,6 +522,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public void selectDeactivatePolicyGroupInDropdown(String policyGroupValue) {
 		clickOnElement(policyGroupDropdown);
+		waitForPolicyGroupListToLoad();
 		enter(policyGroupDropdownSearchInput, policyGroupValue);
 	}
 
@@ -576,7 +575,7 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public boolean isFilterButtonDisplayedOrEnabledQuick() {
-		return isElementDisplayedQuick(By.id("filter_btn"), ABSENCE_CHECK_TIMEOUT) && filterButton.isEnabled();
+		return isElementDisplayedQuick(By.id("filter_btn"), absenceCheckTime()) && filterButton.isEnabled();
 	}
 
 	public void enterPolicyNameInFilter(String policyNameFilterValue) {
@@ -660,11 +659,13 @@ public class AuthPolicyPage extends BasePage {
 
 	public void selectPolicyGroup(String policyGroupValue) {
 		clickOnElement(policyGroupDropdown);
+		waitForPolicyGroupListToLoad();
 		enter(policyGroupDropdownSearchInput, policyGroupValue);
 	}
 
 	public void enterDeactivatedPolicyGroup(String policyGroupValue) {
 		clickOnElement(policyGroupDropdown);
+		waitForPolicyGroupListToLoad();
 		enter(policyGroupDropdownSearchInput, policyGroupValue);
 	}
 
@@ -713,7 +714,7 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public boolean isPolicyDataBoxEnabledQuick() {
-		return isElementDisplayedQuick(By.id("policy_data_box"), ABSENCE_CHECK_TIMEOUT) && policyDataBox.isEnabled();
+		return isElementDisplayedQuick(By.id("policy_data_box"), absenceCheckTime()) && policyDataBox.isEnabled();
 	}
 
 	public boolean isPolicyDataContentDisplayed() {
@@ -840,7 +841,7 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public boolean isPolicyViewPageTitleDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//h1[text()='View Authentication Policy']"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//h1[text()='View Authentication Policy']"), absenceCheckTime());
 	}
 
 	public void clickOnViewBackButton() {
@@ -887,7 +888,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public boolean isApplyFilterButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("apply_filter__btn"),
-				ABSENCE_CHECK_TIMEOUT) && applyFilterButton.isEnabled();
+				absenceCheckTime()) && applyFilterButton.isEnabled();
 	}
 
 	public boolean isFilterResetButtonAvailableOrEnabled() {
@@ -896,7 +897,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public boolean isFilterResetButtonAvailableOrEnabledQuick() {
 		return isElementDisplayedQuick(By.id("filter_reset_btn"),
-				ABSENCE_CHECK_TIMEOUT) && filterResetButton.isEnabled();
+				absenceCheckTime()) && filterResetButton.isEnabled();
 	}
 
 	public void clickOnFilterResetButton() {
@@ -945,7 +946,7 @@ public class AuthPolicyPage extends BasePage {
 
 	// react-paginate labels the link "Page 2", or "Page 2 is your current page" once selected.
 	public boolean hasSecondPage() {
-		return isElementDisplayedQuick(By.xpath("//a[starts-with(@aria-label,'Page 2')]"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//a[starts-with(@aria-label,'Page 2')]"), absenceCheckTime());
 	}
 
 	public boolean isItemPerPage8Displayed() {
@@ -1123,12 +1124,12 @@ public class AuthPolicyPage extends BasePage {
 
 	public boolean isSaveAsDraftButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("create_policy_form_submit_btn"),
-				ABSENCE_CHECK_TIMEOUT) && saveAsDraftButton.isEnabled();
+				absenceCheckTime()) && saveAsDraftButton.isEnabled();
 	}
 
 	public boolean waitForSaveAsDraftButtonEnabled() {
 		try {
-			new WebDriverWait(driver, SAVE_AS_DRAFT_ENABLE_TIMEOUT).until(driver -> saveAsDraftButton.isEnabled());
+			explicitWait().until(driver -> saveAsDraftButton.isEnabled());
 			return true;
 		} catch (TimeoutException e) {
 			return false;
@@ -1202,7 +1203,7 @@ public class AuthPolicyPage extends BasePage {
 	}
 
 	public boolean isClonePolicyPopupTitleDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("clone_policy_popup_title"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("clone_policy_popup_title"), absenceCheckTime());
 	}
 
 	public boolean isClonePolicyInfoMessageDisplayed() {
@@ -1215,7 +1216,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public void clickOnClonePolicyGroupDropdown() {
 		clickOnElement(clonePolicyGroupDropdown);
-		isElementDisplayedQuick(By.id("policy_group_selector_option_button_1"), PARTNER_LIST_LOAD_TIMEOUT);
+		waitForPolicyGroupListToLoad();
 	}
 
 	public boolean isClonePolicyGroupSearchInputDisplayed() {
@@ -1262,7 +1263,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public boolean isClonePolicyButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("clone_policy_button"),
-				ABSENCE_CHECK_TIMEOUT) && clonePolicyButton.isEnabled();
+				absenceCheckTime()) && clonePolicyButton.isEnabled();
 	}
 
 	public void clickOnClonePolicyButton() {
@@ -1279,7 +1280,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public boolean isClonePolicyCancelButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("clone_policy_cancel"),
-				ABSENCE_CHECK_TIMEOUT) && clonePolicyCancelButton.isEnabled();
+				absenceCheckTime()) && clonePolicyCancelButton.isEnabled();
 	}
 
 	public boolean isClonePolicyCloseButtonEnabled() {
@@ -1324,7 +1325,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public boolean isDeactivatePolicyPopupDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//p[contains(text(), 'Do you want to deactivate Policy')]"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isDeactivatePolicyPopupTitleDisplayed() {
@@ -1481,6 +1482,7 @@ public class AuthPolicyPage extends BasePage {
 
 	public void selectDeactivatedPolicyGroupInDropdown(String policyGroupValue) {
 		clickOnElement(policyGroupDropdown);
+		waitForPolicyGroupListToLoad();
 		enter(policyGroupDropdownSearchInput, policyGroupValue);
 	}
 

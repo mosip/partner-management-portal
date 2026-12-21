@@ -1,7 +1,6 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
 import java.io.IOException;
-import java.time.Duration;
 
 import org.apache.log4j.Logger;
 import org.openqa.selenium.By;
@@ -289,7 +288,7 @@ public class AddDevicePage extends BasePage {
 
 	public boolean isDeviceSubTypeEnabled() {
 		By subType = By.id("add_device_device_sub_type_1_dropdown_btn");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(600));
+		WebDriverWait wait = explicitWait();
 		return wait.until(ExpectedConditions.elementToBeClickable(subType)) != null;
 	}
 
@@ -370,7 +369,7 @@ public class AddDevicePage extends BasePage {
 	}
 
 	public boolean isDeviceTypeOptionDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("add_device_device_type_1_option1"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("add_device_device_type_1_option1"), absenceCheckTime());
 	}
 
 	public void clickOnDeviceSubType() {
@@ -382,7 +381,7 @@ public class AddDevicePage extends BasePage {
 	}
 
 	public boolean isDeviceSubTypeOptionDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("add_device_device_sub_type_1_option1"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("add_device_device_sub_type_1_option1"), absenceCheckTime());
 	}
 
 	public boolean isAddedDeviceTypeEnabled(String deviceType) {

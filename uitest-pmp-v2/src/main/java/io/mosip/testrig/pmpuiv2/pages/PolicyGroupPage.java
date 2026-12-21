@@ -329,7 +329,7 @@ public class PolicyGroupPage extends BasePage {
 
 	public boolean isSubmitButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("createPolicy_submit_btn"),
-				ABSENCE_CHECK_TIMEOUT) && submitButton.isEnabled();
+				absenceCheckTime()) && submitButton.isEnabled();
 	}
 
 	public boolean isSameNamePolicyGroupAlreadyExistMessageDisplayed() {
@@ -454,7 +454,7 @@ public class PolicyGroupPage extends BasePage {
 	}
 
 	public boolean isViewPolicyGroupPageTitleDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//h1[text()='View Policy Group']"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//h1[text()='View Policy Group']"), absenceCheckTime());
 	}
 
 	public void clickOnApplyFilterButton() {
@@ -571,7 +571,7 @@ public class PolicyGroupPage extends BasePage {
 
 	public boolean isDeactivatePolicyGroupPopupDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//p[contains(text(), 'Do you want to deactivate the Policy Group')]"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isDeactivatePopupTitleDisplayed() {

@@ -16,7 +16,6 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
-import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
 import io.mosip.testrig.pmpuiv2.utility.LogUtil;
 
 public class OidcClientPage extends BasePage {
@@ -756,7 +755,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isPartnerIdDropdownDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("create_oidc_partner_id_dropdown_btn"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_oidc_partner_id_dropdown_btn"), absenceCheckTime());
 	}
 
 	public boolean isPolicyNameDropdownDisplayed() {
@@ -768,7 +767,7 @@ public class OidcClientPage extends BasePage {
 		enter(createOidcPolicyNameSearchInput, value);
 		By option = By.xpath("//button[starts-with(@id,'create_oidc_policy_name_option') "
 				+ "and .//span[normalize-space(text())='" + value + "']]");
-		if (!isElementDisplayedQuick(option, PARTNER_LIST_LOAD_TIMEOUT)) {
+		if (!isElementDisplayedQuick(option, waitTime())) {
 			takeScreenshot();
 			throw new NoSuchElementException("Policy name not listed in the OIDC client form: " + value);
 		}
@@ -872,7 +871,7 @@ public class OidcClientPage extends BasePage {
 	private void logSubmitErrorBanner() {
 		By errorBanner = By.id("create_oidc_client_error_msg");
 		try {
-			if (isElementDisplayedQuick(errorBanner, ABSENCE_CHECK_TIMEOUT)) {
+			if (isElementDisplayedQuick(errorBanner, absenceCheckTime())) {
 				WebElement banner = driver.findElement(errorBanner);
 				((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", banner);
 				LogUtil.error("OIDC client submit was rejected: " + banner.getText());
@@ -996,7 +995,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isFilterButtonEnabledQuick() {
-		return isElementDisplayedQuick(By.id("filter_btn"), ABSENCE_CHECK_TIMEOUT) && filterButton.isEnabled();
+		return isElementDisplayedQuick(By.id("filter_btn"), absenceCheckTime()) && filterButton.isEnabled();
 	}
 
 	public void clickOnFilterButton() {
@@ -1038,7 +1037,7 @@ public class OidcClientPage extends BasePage {
 
 	public boolean isfilterResetButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("filter_reset_btn"),
-				ABSENCE_CHECK_TIMEOUT) && filterResetButton.isEnabled();
+				absenceCheckTime()) && filterResetButton.isEnabled();
 	}
 
 	public void clickOnFilterResetButton() {
@@ -1090,7 +1089,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isCreateOidcRedirectUrl5DisplayedQuick() {
-		return isElementDisplayedQuick(By.id("create_oidc_redirect_url5"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_oidc_redirect_url5"), absenceCheckTime());
 	}
 
 	public boolean isCreateOidcCancelButtonDisplayed() {
@@ -1154,7 +1153,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isRedirectUri2TextBoxDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("create_oidc_redirect_url2"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_oidc_redirect_url2"), absenceCheckTime());
 	}
 
 	public void clickOnClearFormButton() {
@@ -1238,7 +1237,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean iscopyIdButtonDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("copy_id_btn"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("copy_id_btn"), absenceCheckTime());
 	}
 
 	public void clickOnDeactivatedOidcActionButton() {
@@ -1254,7 +1253,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isOidcClientDetailsPageDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//h1[text()='View OIDC Client Details']"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//h1[text()='View OIDC Client Details']"), absenceCheckTime());
 	}
 
 	public void clickOnOidcDetailsViewButton() {
@@ -1493,7 +1492,7 @@ public class OidcClientPage extends BasePage {
 
 	public boolean isApplyFilterButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("apply_filter__btn"),
-				ABSENCE_CHECK_TIMEOUT) && applyFilterButton.isEnabled();
+				absenceCheckTime()) && applyFilterButton.isEnabled();
 	}
 
 	public void clickOnApplyFilterButton() {
@@ -1654,7 +1653,7 @@ public class OidcClientPage extends BasePage {
 
 	public boolean isDeactivateOidcClientPopupDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//p[contains(text(),'Are you sure you want to Deactivate OIDC Client')]"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isDeactivateOidcClientTitleDisplayed() {
@@ -1695,7 +1694,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isCopiedTextDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//p[contains(text(), 'Copied!')]"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//p[contains(text(), 'Copied!')]"), absenceCheckTime());
 	}
 
 	public void selectDeactivateStatusInFilter() {
@@ -1748,7 +1747,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isUserInfoResponseTypeDropdownDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("user_info_response_type_dropdown_btn"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("user_info_response_type_dropdown_btn"), absenceCheckTime());
 	}
 
 	public String getUserInfoResponseTypeDropdownPlaceholder() {
@@ -1808,7 +1807,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isPurposeTitleLabelDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("purpose_title_label"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("purpose_title_label"), absenceCheckTime());
 	}
 
 	public boolean isPurposeSubtitleLabelDisplayed() {
@@ -1816,7 +1815,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isPurposeSubtitleLabelDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("purpose_subtitle_label"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("purpose_subtitle_label"), absenceCheckTime());
 	}
 
 	public void clickOnAddPurposeTitleLanguageButton() {
@@ -1833,7 +1832,7 @@ public class OidcClientPage extends BasePage {
 
 	public boolean isPurposeTitleLanguageDropdownDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//button[starts-with(@id,'purpose_title_lang_purpose_title_') and contains(@id,'_dropdown_btn')]"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isPurposeSubtitleLanguageDropdownDisplayed() {
@@ -1842,7 +1841,7 @@ public class OidcClientPage extends BasePage {
 
 	public boolean isPurposeSubtitleLanguageDropdownDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//button[starts-with(@id,'purpose_subtitle_lang_purpose_subtitle_') and contains(@id,'_dropdown_btn')]"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public void clickOnPurposeTitleLanguageDropdown() {
@@ -1855,7 +1854,7 @@ public class OidcClientPage extends BasePage {
 
 	public boolean isPurposeTitleLanguageDefaultOptionDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//button[starts-with(@id,'purpose_title_lang_purpose_title_') and text()='Default']"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isPurposeTitleLanguageEnglishOptionDisplayed() {
@@ -1875,7 +1874,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public void clickOnPurposeTitleRow2LanguageDropdown() {
-		new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+		explicitWait()
 				.until(ExpectedConditions.numberOfElementsToBeMoreThan(PURPOSE_TITLE_ROW_DROPDOWN_BTN_BY, 1));
 		clickOnElement(driver.findElements(PURPOSE_TITLE_ROW_DROPDOWN_BTN_BY).get(1));
 	}
@@ -1910,7 +1909,7 @@ public class OidcClientPage extends BasePage {
 
 	public boolean isSubmitButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("create_oidc_submit_btn"),
-				ABSENCE_CHECK_TIMEOUT) && submitButton.isEnabled();
+				absenceCheckTime()) && submitButton.isEnabled();
 	}
 
 	public boolean isPartnerIdFieldLabelDisplayed() {
@@ -2052,7 +2051,7 @@ public class OidcClientPage extends BasePage {
 
 	public boolean isEnglishLanguageOptionRow2DisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//button[starts-with(@id,'client_name_lang_map_lang_2_option') and text()='English']"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isFrenchLanguageOptionRow2Displayed() {
@@ -2060,7 +2059,7 @@ public class OidcClientPage extends BasePage {
 	}
 
 	public boolean isAdditionalInfoSupported() {
-		return !isElementDisplayedQuick(By.id("oidc_client_list_compatibility_msg"), ABSENCE_CHECK_TIMEOUT);
+		return !isElementDisplayedQuick(By.id("oidc_client_list_compatibility_msg"), absenceCheckTime());
 	}
 
 	public boolean isForgotPasswordBannerToggleOn() {

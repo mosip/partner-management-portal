@@ -1,6 +1,5 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
-import java.time.Duration;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
@@ -10,7 +9,6 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
 import io.mosip.testrig.pmpuiv2.utility.LogUtil;
 
 public class IndividualViewPage extends BasePage {
@@ -58,7 +56,7 @@ public class IndividualViewPage extends BasePage {
 	}
 
 	public boolean isApproveRejectButtonAbsent() {
-		boolean present = isElementDisplayedQuick(By.id("view_approve_reject_btn"), Duration.ofSeconds(5));
+		boolean present = isElementDisplayedQuick(By.id("view_approve_reject_btn"), shortWaitTime());
 		if (present) {
 			LogUtil.error("Approve/Reject button is rendered for a record that should not be actionable");
 			takeScreenshot();
@@ -150,7 +148,7 @@ public class IndividualViewPage extends BasePage {
 	}
 
 	public boolean openApproveRejectPopupUsingKeyboard() {
-		new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+		explicitWait()
 				.until(ExpectedConditions.visibilityOf(individualViewApproveRejectButton));
 		scrollIntoView(individualViewApproveRejectButton);
 
@@ -161,7 +159,7 @@ public class IndividualViewPage extends BasePage {
 		}
 
 		driver.switchTo().activeElement().sendKeys(Keys.ENTER);
-		boolean opened = isElementDisplayedQuick(By.id("approve-reject_popup_title"), Duration.ofSeconds(10));
+		boolean opened = isElementDisplayedQuick(By.id("approve-reject_popup_title"), shortWaitTime());
 		if (!opened) {
 			LogUtil.error("Enter on the focused Approve/Reject button did not open the confirmation popup");
 			takeScreenshot();
@@ -181,7 +179,7 @@ public class IndividualViewPage extends BasePage {
 	public boolean closeApproveRejectPopupUsingEscape() {
 		driver.switchTo().activeElement().sendKeys(Keys.ESCAPE);
 
-		boolean stillOpen = isElementDisplayedQuick(By.id("approve-reject_popup_title"), Duration.ofSeconds(5));
+		boolean stillOpen = isElementDisplayedQuick(By.id("approve-reject_popup_title"), shortWaitTime());
 		if (stillOpen) {
 			LogUtil.error("Escape did not dismiss the Approve/Reject popup");
 			takeScreenshot();

@@ -365,6 +365,7 @@ public class MispPolicyPage extends BasePage {
 
 	public void selectValidPolicyGroupForClone(String value) {
 		clickOnElement(clonePolicyGroupDropdown);
+		waitForPolicyGroupListToLoad();
 		clickOnElement(clonePolicyGroupDropdownSearchInput);
 		enter(clonePolicyGroupDropdownSearchInput, value);
 		By policyGroupOption = By.xpath("(//span[normalize-space()='" + value + "'])[last()]");
@@ -392,7 +393,7 @@ public class MispPolicyPage extends BasePage {
 	}
 
 	public void waitUntilDeactivatePolicyPopupClosed() {
-		new WebDriverWait(driver, Duration.ofSeconds(600))
+		explicitWait()
 				.until(ExpectedConditions.invisibilityOfElementLocated(By.id("deactivate_policy_popup_header")));
 	}
 

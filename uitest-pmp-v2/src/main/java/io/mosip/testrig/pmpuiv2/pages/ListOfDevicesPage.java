@@ -1,7 +1,6 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
 import java.io.IOException;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -481,7 +480,7 @@ public class ListOfDevicesPage extends BasePage {
 
 	// For a device expected to be filtered OUT of an already-settled list: a short wait instead of the full one.
 	public boolean isDeviceDisplayedQuick(String deviceType, String deviceSubType, String make, String model) {
-		return isElementDisplayedQuick(deviceRow(deviceType, deviceSubType, make, model), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(deviceRow(deviceType, deviceSubType, make, model), absenceCheckTime());
 	}
 
 	private By deviceRow(String deviceType, String deviceSubType, String make, String model) {
@@ -648,7 +647,7 @@ public class ListOfDevicesPage extends BasePage {
 
 	public void waitForListedDevicesToMatch(String columnHeaderId, String expectedValue) {
 		try {
-			new WebDriverWait(driver, Duration.ofSeconds(600)).until(driver -> areAllListedDevicesMatching(
+			explicitWait().until(driver -> areAllListedDevicesMatching(
 					columnHeaderId, expectedValue) || isNoResultsFoundDisplayedQuick());
 		} catch (TimeoutException e) {
 			LogUtil.step("Device list did not settle on " + columnHeaderId + " = " + expectedValue);
@@ -1316,7 +1315,7 @@ public class ListOfDevicesPage extends BasePage {
 	}
 
 	public boolean isApproveButtonAbsentInRejectOnlyPopup() {
-		boolean present = isElementDisplayedQuick(By.id("approve_btn"), Duration.ofSeconds(5));
+		boolean present = isElementDisplayedQuick(By.id("approve_btn"), shortWaitTime());
 		if (present) {
 			LogUtil.error("An Approve button is offered for a device that is not linked to an SBI");
 			takeScreenshot();

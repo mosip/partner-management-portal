@@ -43,9 +43,6 @@ public class BasePage {
 
 	protected WebDriver driver;
 	protected static final int STALE_RETRY = 2;
-	protected static final Duration ABSENCE_CHECK_TIMEOUT = Duration.ofSeconds(3);
-	// The Partners list page can be slow to load when the environment holds a large number of partners.
-	protected static final Duration PARTNER_LIST_LOAD_TIMEOUT = Duration.ofSeconds(600);
 	private static final String REDACTED_VALUE = "***";
 	protected static final Logger logger = Logger.getLogger(BasePage.class);
 
@@ -65,13 +62,34 @@ public class BasePage {
 
 	public BasePage(WebDriver driver) {
 		this.driver = driver;
-		PageFactory.initElements(new AjaxElementLocatorFactory(driver, 15), this);
+		PageFactory.initElements(new AjaxElementLocatorFactory(driver, ConfigManager.getElementLookupTimeout()), this);
 	}
 
 	public static String getDateTime() {
 		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("mmHHddMMyyyy");
 		LocalDateTime now = LocalDateTime.now();
 		return dtf.format(now);
+	}
+
+	protected static Duration waitTime() {
+		return Duration.ofSeconds(ConfigManager.getTimeout());
+	}
+
+	protected static Duration shortWaitTime() {
+		return Duration.ofSeconds(ConfigManager.getShortWaitTimeout());
+	}
+
+	protected static Duration absenceCheckTime() {
+		return Duration.ofSeconds(ConfigManager.getAbsenceCheckTimeout());
+	}
+
+	/** How long a selector waits for an item before reopening once: dropdownRetryTimeout. */
+	protected static Duration dropdownRetryTime() {
+		return Duration.ofSeconds(ConfigManager.getDropdownRetryTimeout());
+	}
+
+	protected WebDriverWait explicitWait() {
+		return new WebDriverWait(driver, waitTime());
 	}
 
 	public void waitForElementVisible(WebElement element) {
@@ -324,14 +342,14 @@ public class BasePage {
 
 		while (attempts < 2) {
 			try {
-				WebElement dropdown = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+				WebElement dropdown = explicitWait()
 						.until(ExpectedConditions.elementToBeClickable(dropdownLocator));
 
 				dropdown.click();
 
 				By optionLocator = By.xpath("//div[contains(@class,'menu')]//*[contains(text(),'" + value + "')]");
 
-				WebElement option = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+				WebElement option = explicitWait()
 						.until(ExpectedConditions.elementToBeClickable(optionLocator));
 
 				option.click();
@@ -469,7 +487,7 @@ public class BasePage {
 		LogUtil.verify("Checking if element is enabled: ", locator);
 
 		try {
-			WebElement element = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			WebElement element = explicitWait()
 					.until(ExpectedConditions.visibilityOfElementLocated(locator));
 
 			return element.isEnabled();
@@ -634,7 +652,7 @@ public class BasePage {
 
 	protected boolean waitForElementText(WebElement element, String expectedText) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			return explicitWait()
 					.until(driver -> expectedText.equalsIgnoreCase(element.getText().trim()));
 		} catch (TimeoutException e) {
 			LogUtil.step("Element text did not settle to: " + expectedText);
@@ -644,7 +662,7 @@ public class BasePage {
 
 	protected boolean waitForFieldValue(WebElement element, String expectedValue) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			return explicitWait()
 					.until(ExpectedConditions.attributeToBe(element, "value", expectedValue));
 		} catch (TimeoutException e) {
 			return false;
@@ -848,7 +866,7 @@ public class BasePage {
 
 	public boolean isDisplayed(By locator) {
 		try {
-			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+			WebDriverWait wait = explicitWait();
 
 			return wait.until(driver -> {
 				try {
@@ -868,7 +886,7 @@ public class BasePage {
 
 	public boolean isTextPresent(By locator, String expectedText) {
 		try {
-			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+			WebDriverWait wait = explicitWait();
 
 			return wait.until(ExpectedConditions
 					.refreshed(ExpectedConditions.textToBePresentInElementLocated(locator, expectedText)));
@@ -895,6 +913,14 @@ public class BasePage {
 	}
 
 	/**
+	 * Opening the policy group selector loads an unfiltered page, and the UI does not cancel that request. Typing
+	 * before it returns lets the late unfiltered response replace the search results, so wait for the first list.
+	 */
+	protected void waitForPolicyGroupListToLoad() {
+		isElementDisplayedQuick(By.id("policy_group_selector_option_button_1"), waitTime());
+	}
+
+	/**
 	 * Searches the shared PMS policy group selector and picks the group. Opening it loads an unfiltered page, and the
 	 * UI does not cancel that request: if the user types before it returns, the late unfiltered response can replace
 	 * the search results. So wait for the first list before typing, and reopen once (which repeats the search) if the
@@ -902,12 +928,12 @@ public class BasePage {
 	 */
 	protected void selectFromPolicyGroupSelector(WebElement dropdown, WebElement searchInput, String value) {
 		clickOnElement(dropdown);
-		isElementDisplayedQuick(By.id("policy_group_selector_option_button_1"), PARTNER_LIST_LOAD_TIMEOUT);
+		waitForPolicyGroupListToLoad();
 		clearTextBox(searchInput);
 		enter(searchInput, value);
 
 		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-		if (!isElementDisplayedQuick(policyGroupOption, Duration.ofSeconds(30))) {
+		if (!isElementDisplayedQuick(policyGroupOption, dropdownRetryTime())) {
 			LogUtil.step("Policy group '" + value + "' not listed yet. Reopening the selector to repeat the search.");
 			clickOnElement(dropdown);
 			clickOnElement(dropdown);
@@ -926,7 +952,7 @@ public class BasePage {
 	protected boolean waitUntilEnabled(WebElement element) {
 		LogUtil.verify("Waiting for element to be enabled: ", element);
 		try {
-			new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			explicitWait()
 					.ignoring(StaleElementReferenceException.class)
 					.until(d -> element.isDisplayed() && element.isEnabled());
 			return true;
@@ -944,7 +970,7 @@ public class BasePage {
 	public boolean waitForRowDeactivated(String name) {
 		By deactivatedRow = By.xpath("//td[normalize-space()='" + name
 				+ "']/parent::tr//div[normalize-space()='Deactivated']");
-		boolean deactivated = isElementDisplayedQuick(deactivatedRow, PARTNER_LIST_LOAD_TIMEOUT);
+		boolean deactivated = isElementDisplayedQuick(deactivatedRow, waitTime());
 		if (!deactivated) {
 			takeScreenshot();
 		}
@@ -953,7 +979,7 @@ public class BasePage {
 
 	public void waitScrollAndClick(By option) {
 		// Dropdown options (policy groups, partner IDs) come from API calls that can be slow on large environments.
-		WebDriverWait wait = new WebDriverWait(driver, PARTNER_LIST_LOAD_TIMEOUT);
+		WebDriverWait wait = explicitWait();
 		for (int attempt = 1; ; attempt++) {
 			try {
 				WebElement el = wait.until(ExpectedConditions.visibilityOfElementLocated(option));
@@ -1001,7 +1027,7 @@ public class BasePage {
 	}
 
 	protected WebElement waitAndFindElement(By locator) {
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+		WebDriverWait wait = explicitWait();
 		return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
 	}
 

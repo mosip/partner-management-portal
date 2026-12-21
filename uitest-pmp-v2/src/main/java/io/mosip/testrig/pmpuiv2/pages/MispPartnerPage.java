@@ -1,7 +1,6 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
 import java.io.IOException;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,7 +15,6 @@ import org.openqa.selenium.support.FindBy;
 public class MispPartnerPage extends BasePage {
 
 	private static final Logger logger = Logger.getLogger(MispPartnerPage.class);
-	private static final Duration INLINE_VALIDATION_TIMEOUT = Duration.ofSeconds(2);
 
 	@FindBy(id = "create_partner_btn")
 	private WebElement createPartnerButton;
@@ -182,7 +180,7 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public void clickOnCreatePartnerButton() {
-		waitForElementVisible(createPartnerButton, PARTNER_LIST_LOAD_TIMEOUT);
+		waitForElementVisible(createPartnerButton);
 		clickOnElement(createPartnerButton);
 	}
 
@@ -300,7 +298,7 @@ public class MispPartnerPage extends BasePage {
 
 	private void ensurePolicyGroupDropdownOpen() {
 		if (!isElementDisplayedQuick(By.xpath("(//*[@id='policy_group_selector_search_input'])[1]"),
-				INLINE_VALIDATION_TIMEOUT)) {
+				absenceCheckTime())) {
 			clickOnElement(policyGroupDropdown);
 		}
 	}
@@ -314,7 +312,7 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public void selectNotificationLanguage(String value) {
-		if (!isElementDisplayedQuick(By.id("create_partner_lang_code_option1"), INLINE_VALIDATION_TIMEOUT)) {
+		if (!isElementDisplayedQuick(By.id("create_partner_lang_code_option1"), absenceCheckTime())) {
 			clickOnNotificationLanguageDropdown();
 		}
 		try {
@@ -366,24 +364,24 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public boolean isPartnerAddressSpecialChNotAllowErrorDisplayed() {
-		return isElementDisplayedQuick(By.id("create_partner_address_input_error"), INLINE_VALIDATION_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_partner_address_input_error"), absenceCheckTime());
 	}
 
 	public boolean isPartnerOrgNameSpecialChNotAllowErrorDisplayed() {
 		return isElementDisplayedQuick(By.id("create_partner_organization_name_input_error"),
-				INLINE_VALIDATION_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isPartnerContactSpecialChNotAllowErrorDisplayed() {
-		return isElementDisplayedQuick(By.id("create_partner_contact_number_input_error"), INLINE_VALIDATION_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_partner_contact_number_input_error"), absenceCheckTime());
 	}
 
 	public boolean isPartnerEmailIdSpecialChNotAllowErrorDisplayed() {
-		return isElementDisplayedQuick(By.id("create_partner_email_id_input_error"), INLINE_VALIDATION_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_partner_email_id_input_error"), absenceCheckTime());
 	}
 
 	public boolean isPartnerUserNameSpecialChNotAllowErrorDisplayed() {
-		return isElementDisplayedQuick(By.id("create_partner_partner_id_input_error"), INLINE_VALIDATION_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_partner_partner_id_input_error"), absenceCheckTime());
 	}
 
 	public boolean isCreatePartnerSubmitButtonDisabled() {
@@ -411,7 +409,7 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public boolean isListOfPartnersDisplayed() {
-		return isElementDisplayed(listOfPartners, PARTNER_LIST_LOAD_TIMEOUT);
+		return isElementDisplayed(listOfPartners);
 	}
 
 	public boolean isCancelConfirmationPopupDisplayed() {
@@ -439,7 +437,7 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public boolean isPartnerContactNumberNotAllowErrorDisplayed() {
-		return isElementDisplayedQuick(By.id("create_partner_contact_number_input_error"), INLINE_VALIDATION_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_partner_contact_number_input_error"), absenceCheckTime());
 	}
 
 	public void clickOnPartnerEmailIdTextBox() {
@@ -447,7 +445,7 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public boolean isUsernameMustStartWithLetterErrorDisplayed() {
-		return isElementDisplayedQuick(By.id("create_partner_partner_id_input_error"), INLINE_VALIDATION_TIMEOUT);
+		return isElementDisplayedQuick(By.id("create_partner_partner_id_input_error"), absenceCheckTime());
 	}
 
 	public boolean isEmailAddressIsAlreadyRegisteredErrorDisplayed() {
@@ -573,7 +571,7 @@ public class MispPartnerPage extends BasePage {
 	}
 
 	public boolean isNotificationLanguageOptionVisible(String language) {
-		if (isElementDisplayedQuick(By.id("create_partner_lang_code_option1"), INLINE_VALIDATION_TIMEOUT)) {
+		if (isElementDisplayedQuick(By.id("create_partner_lang_code_option1"), absenceCheckTime())) {
 			return getTextFromLocator(notificationLanguageOption1).trim().equalsIgnoreCase(language);
 		}
 		return false;
@@ -589,29 +587,28 @@ public class MispPartnerPage extends BasePage {
 
 	public boolean isPolicyGroupSearchBarDisplayed() {
 		return isElementDisplayedQuick(By.xpath("(//*[@id='policy_group_selector_search_input'])[1]"),
-				INLINE_VALIDATION_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isPolicyGroupOptionVisible(String value) {
 		return isElementDisplayedQuick(
 				By.xpath("//button[starts-with(@id,'policy_group_selector_option_button_')]/span[normalize-space()='"
 						+ value + "']"),
-				INLINE_VALIDATION_TIMEOUT);
+				absenceCheckTime());
 	}
 
-	private static final Duration POLICY_GROUP_FETCH_TIMEOUT = Duration.ofSeconds(600);
 
 	public boolean isAnyPolicyGroupOptionDisplayed() {
 		return isElementDisplayedQuick(By.xpath("//div[starts-with(@id,'policy_group_selector_option_')"
 				+ " and not(starts-with(@id,'policy_group_selector_option_separator_'))]"),
-				POLICY_GROUP_FETCH_TIMEOUT);
+				waitTime());
 	}
 
 	public boolean waitForPolicyGroupOption(String value) {
 		return isElementDisplayedQuick(
 				By.xpath("//button[starts-with(@id,'policy_group_selector_option_button_')]/span[normalize-space()='"
 						+ value + "']"),
-				POLICY_GROUP_FETCH_TIMEOUT);
+				waitTime());
 	}
 
 	public void clickUploadCertActionForPartner(String partnerId) {
@@ -631,12 +628,12 @@ public class MispPartnerPage extends BasePage {
 	public boolean isMispPartnerRowStatusDisplayed(String partnerId, String certStatus, String status) {
 		By rowLocator = By.xpath("//td[normalize-space()='" + partnerId + "']/parent::tr" + "[.//td[normalize-space()='"
 				+ certStatus + "']" + " and .//td[normalize-space()='" + status + "']]");
-		return isElementDisplayedQuick(rowLocator, PARTNER_LIST_LOAD_TIMEOUT);
+		return isElementDisplayedQuick(rowLocator, waitTime());
 	}
 
 	public void clickActionButtonByPartnerId(String partnerId) {
 		By actionBtn = By.xpath("//td[normalize-space()='" + partnerId + "']" + "/parent::tr//td//button");
-		isElementDisplayedQuick(actionBtn, PARTNER_LIST_LOAD_TIMEOUT);
+		isElementDisplayedQuick(actionBtn, waitTime());
 		click(actionBtn);
 	}
 
