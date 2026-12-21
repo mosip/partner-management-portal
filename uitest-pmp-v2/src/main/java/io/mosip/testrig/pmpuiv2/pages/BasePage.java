@@ -83,7 +83,6 @@ public class BasePage {
 		return Duration.ofSeconds(ConfigManager.getAbsenceCheckTimeout());
 	}
 
-	/** How long a selector waits for an item before reopening once: dropdownRetryTimeout. */
 	protected static Duration dropdownRetryTime() {
 		return Duration.ofSeconds(ConfigManager.getDropdownRetryTimeout());
 	}
@@ -837,7 +836,6 @@ public class BasePage {
 		js.executeScript("window.scrollTo(0, 0);");
 	}
 
-	// Selenium's message names the element that received the click ("Other element would receive the click: ...").
 	private void logInterceptDetails(ElementClickInterceptedException intercepted) {
 		String message = intercepted.getMessage();
 		if (message != null) {
@@ -912,20 +910,10 @@ public class BasePage {
 		}
 	}
 
-	/**
-	 * Opening the policy group selector loads an unfiltered page, and the UI does not cancel that request. Typing
-	 * before it returns lets the late unfiltered response replace the search results, so wait for the first list.
-	 */
 	protected void waitForPolicyGroupListToLoad() {
 		isElementDisplayedQuick(By.id("policy_group_selector_option_button_1"), waitTime());
 	}
 
-	/**
-	 * Searches the shared PMS policy group selector and picks the group. Opening it loads an unfiltered page, and the
-	 * UI does not cancel that request: if the user types before it returns, the late unfiltered response can replace
-	 * the search results. So wait for the first list before typing, and reopen once (which repeats the search) if the
-	 * group still does not show.
-	 */
 	protected void selectFromPolicyGroupSelector(WebElement dropdown, WebElement searchInput, String value) {
 		clickOnElement(dropdown);
 		waitForPolicyGroupListToLoad();
@@ -945,10 +933,6 @@ public class BasePage {
 		}
 	}
 
-	/**
-	 * Waits for an element to become enabled, for controls the UI enables only after asynchronous work (for example
-	 * reading a large uploaded file). Use only where "enabled" is the expected outcome.
-	 */
 	protected boolean waitUntilEnabled(WebElement element) {
 		LogUtil.verify("Waiting for element to be enabled: ", element);
 		try {
@@ -963,10 +947,6 @@ public class BasePage {
 		}
 	}
 
-	/**
-	 * Waits for the named row (policy or policy group) to show "Deactivated". The UI updates the row only when the
-	 * server confirms, so leaving the page before this can interrupt or hide the deactivation.
-	 */
 	public boolean waitForRowDeactivated(String name) {
 		By deactivatedRow = By.xpath("//td[normalize-space()='" + name
 				+ "']/parent::tr//div[normalize-space()='Deactivated']");
@@ -978,7 +958,6 @@ public class BasePage {
 	}
 
 	public void waitScrollAndClick(By option) {
-		// Dropdown options (policy groups, partner IDs) come from API calls that can be slow on large environments.
 		WebDriverWait wait = explicitWait();
 		for (int attempt = 1; ; attempt++) {
 			try {
