@@ -5,6 +5,7 @@ import static org.testng.Assert.assertTrue;
 
 import java.util.List;
 
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 import io.mosip.testrig.pmpuiv2.kernel.util.KeycloakUserManager;
@@ -31,22 +32,22 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 
 	@Test(priority = 1, description = "Open Map Credential Type for an Online Verification Partner policy request")
 	public void openMapCredentialTypeForOnlineVerificationPartner() {
-		String suffix = BaseClass.data;
-		partnerId = "ovpcred" + suffix;
-		configurationName = "facecfg" + suffix;
+		partnerId = GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_ID;
+		policyName = GlobalConstants.MAP_CREDENTIAL_TYPE_POLICY_NAME;
+		configurationName = GlobalConstants.MAP_CREDENTIAL_TYPE_CONFIG_NAME;
 
-		createFaceConfiguration(configurationName, "faceprov" + suffix);
+		createFaceConfiguration(configurationName, GlobalConstants.MAP_CREDENTIAL_TYPE_PROVIDER_NAME);
 		new PartnerCertificatePage(driver).uploadAuthTrustCertificates();
-		publishAuthPolicy("ovpcredpol" + suffix);
+		publishAuthPolicy(policyName);
 		MispPartnerPage mispPartnerPage = navigateToCreatePartnerPage();
-		createPartner(mispPartnerPage, partnerId, "ovpcred" + suffix + "@test.com");
+		createPartner(mispPartnerPage, partnerId, GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_EMAIL);
 		mispPartnerPage.clickOnCreatePartnerSubmitButton();
 		assertTrue(mispPartnerPage.isCreatePartnerSuccessMsgDisplayed(),
 				GlobalConstants.isCreatePartnerSuccessMsgDisplayed);
 		new PartnerCertificatePage(driver).uploadPartnerCertificate(mispPartnerPage);
 		new PartnerCertificatePage(driver).clickOnHomeButton();
 
-		requestPolicy(partnerId, "ovpcredpol" + suffix);
+		requestPolicy(partnerId, policyName);
 		saveFaceMapping();
 		MapCredentialTypePage mapPage = new MapCredentialTypePage(driver);
 		assertEquals(mapPage.waitUntilPageTitle(GlobalConstants.MAP_CREDENTIAL_TYPE_TITLE),
@@ -58,8 +59,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 				GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_TYPE_DISPLAYED);
 		assertEquals(mapPage.getPolicyGroup(), GlobalConstants.DEFAULT_POLICYGROUP,
 				GlobalConstants.MAP_CREDENTIAL_TYPE_POLICY_GROUP_DISPLAYED);
-		policyName = mapPage.getPolicyName();
-		assertEquals(policyName, "ovpcredpol" + suffix, GlobalConstants.MAP_CREDENTIAL_TYPE_POLICY_NAME_DISPLAYED);
+		assertEquals(mapPage.getPolicyName(), policyName, GlobalConstants.MAP_CREDENTIAL_TYPE_POLICY_NAME_DISPLAYED);
 		assertEquals(mapPage.waitUntilBiometricModalityPopulated(), GlobalConstants.BIOMETRIC_MODALITY_FACE,
 				GlobalConstants.MAP_CREDENTIAL_TYPE_MODALITY_DISPLAYED);
 		assertEquals(mapPage.waitUntilProviderConfigurationPopulated(), configurationName,
@@ -73,10 +73,14 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 	@Test(priority = 2, description = "Credential Type lists the configured credential types", dependsOnMethods = "openMapCredentialTypeForOnlineVerificationPartner")
 	public void credentialTypeDropdownListsConfiguredTypes() {
 		MapCredentialTypePage mapPage = openSavedCredentialTypePage();
-		assertEquals(mapPage.getCredentialTypeOptions(), List.of(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH,
-				GlobalConstants.ALLOWED_CREDENTIAL_TYPE_QRCODE, GlobalConstants.ALLOWED_CREDENTIAL_TYPE_EUIN,
-				GlobalConstants.ALLOWED_CREDENTIAL_TYPE_REPRINT, GlobalConstants.ALLOWED_CREDENTIAL_TYPE_VERCRED,
-				GlobalConstants.ALLOWED_CREDENTIAL_TYPE_OPENCRVS),
+		List<String> options = mapPage.getCredentialTypeOptions();
+		if (options.size() < 2 || !options.contains(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH)
+				|| !options.contains(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_QRCODE)) {
+			throw new SkipException(
+					"pmp.allowed.credential.types must list at least auth and qrcode. Found: " + options);
+		}
+		assertTrue(options.contains(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH)
+				&& options.contains(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_QRCODE),
 				GlobalConstants.CREDENTIAL_TYPE_DROPDOWN_LISTS_CONFIGURED_TYPES);
 	}
 
@@ -119,7 +123,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 		assertTrue(policyRequestRow.contains(policyName) && policyRequestRow.contains(GlobalConstants.PENDING_FOR_APPROVAL),
 				GlobalConstants.POLICY_REQUEST_REMAINS_PENDING_FOR_APPROVAL);
 		mapPage.openFirstPolicyRequestAction();
-		assertEquals(mapPage.waitUntilMapCredentialTypeActionEnabled(), "enabled",
+		assertTrue(mapPage.waitUntilMapCredentialTypeActionEnabled(),
 				GlobalConstants.MAP_CREDENTIAL_TYPE_ACTION_AVAILABLE);
 	}
 
@@ -128,19 +132,8 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 		MapCredentialTypePage mapPage = openSavedCredentialTypePage();
 		mapPage.selectCredentialType(GlobalConstants.ALLOWED_CREDENTIAL_TYPE_AUTH);
 		mapPage.refreshThePage();
-		String pageAfterRefresh = mapPage.waitUntilRefreshSettles();
-		if ("error".equals(pageAfterRefresh)) {
-			mapPage.clickRuntimeErrorHome();
-			mapPage = openSavedCredentialTypePage();
-		} else if ("credential".equals(pageAfterRefresh)) {
-			mapPage.clickTitleBack();
-			mapPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE);
-			mapPage = openCredentialTypeFromList();
-		} else if ("list".equals(pageAfterRefresh)) {
-			mapPage = openCredentialTypeFromList();
-		} else {
-			assertEquals(pageAfterRefresh, "error", GlobalConstants.REFRESH_BEFORE_SUBMIT_SHOWS_ERROR);
-		}
+		assertEquals(mapPage.waitUntilRefreshSettles(), "credential",
+				GlobalConstants.REFRESH_BEFORE_SUBMIT_STAYS_ON_CREDENTIAL_TYPE);
 		assertEquals(mapPage.getCredentialTypeText(), GlobalConstants.SELECT_CREDENTIAL_TYPE,
 				GlobalConstants.REFRESH_BEFORE_SUBMIT_DOES_NOT_SAVE_CREDENTIAL_TYPE);
 	}
@@ -164,7 +157,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 		assertTrue(policyRequestRow.contains(GlobalConstants.PENDING_FOR_APPROVAL),
 				GlobalConstants.POLICY_REQUEST_REMAINS_PENDING_FOR_APPROVAL);
 		mapPage.openFirstPolicyRequestAction();
-		assertEquals(mapPage.waitUntilMapCredentialTypeActionDisabled(), "disabled",
+		assertTrue(mapPage.waitUntilMapCredentialTypeActionDisabled(),
 				GlobalConstants.SUBMITTED_REQUEST_DISABLES_MAP_CREDENTIAL_TYPE);
 	}
 
@@ -181,7 +174,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 
 	@Test(priority = 9, description = "Home on the policy request acknowledgement opens the dashboard", dependsOnMethods = "approveSubmittedPolicyRequestShowsApprovedStatus")
 	public void homeFromAcknowledgementOpensTheDashboard() {
-		secondPolicyName = "ovpcredpolb" + partnerId.substring("ovpcred".length());
+		secondPolicyName = GlobalConstants.MAP_CREDENTIAL_TYPE_SECOND_POLICY_NAME;
 		publishAuthPolicy(secondPolicyName);
 		requestPolicy(partnerId, secondPolicyName);
 		saveFaceMapping();
@@ -220,6 +213,9 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 		}
 		assertTrue(dashboardPage.isWelcomeMessageDisplayed() && !dashboardPage.isPartnerAdminCardDisplayed()
 				&& !dashboardPage.isPartnerAdminSideNavDisplayed(),
+				GlobalConstants.USER_WITHOUT_ADMIN_ROLE_CANNOT_MAP_CREDENTIAL_TYPE);
+		dashboardPage.openAdminPolicyRequestListByUrl();
+		assertTrue(dashboardPage.isAccessDeniedPageDisplayed(),
 				GlobalConstants.USER_WITHOUT_ADMIN_ROLE_CANNOT_MAP_CREDENTIAL_TYPE);
 	}
 

@@ -17,6 +17,9 @@ public class DashboardPage extends BasePage {
 	@FindBy(id = "header_user_profile_title")
 	private WebElement profileDropdown;
 
+	@FindBy(id = "run_time_error_title")
+	private WebElement runtimeErrorTitle;
+
 	@FindBy(id = "dashboard_authentication_clients_list_card_header")
 	private WebElement authenticationHeader;
 
@@ -541,6 +544,24 @@ public class DashboardPage extends BasePage {
 	public MispServicesPage clickOnMispServices() {
 		clickOnElement(mispServices);
 		return new MispServicesPage(driver);
+	}
+
+	public void openAdminPolicyRequestListByUrl() {
+		String currentUrl = driver.getCurrentUrl();
+		int scheme = currentUrl.indexOf("://");
+		int pathStart = currentUrl.indexOf('/', scheme + 3);
+		String origin = pathStart < 0 ? currentUrl : currentUrl.substring(0, pathStart);
+		driver.get(origin + "/partnermanagement/admin/policy-requests-list");
+	}
+
+	public boolean isAccessDeniedPageDisplayed() {
+		return Boolean.TRUE.equals(new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
+			String url = driver.getCurrentUrl() == null ? "" : driver.getCurrentUrl();
+			if (url.contains("runtimeError") || isElementDisplayedQuick(runtimeErrorTitle, ABSENCE_CHECK_TIMEOUT)) {
+				return Boolean.TRUE;
+			}
+			return null;
+		}));
 	}
 
 }

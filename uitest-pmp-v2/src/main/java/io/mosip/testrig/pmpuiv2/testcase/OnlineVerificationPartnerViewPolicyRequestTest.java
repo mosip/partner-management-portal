@@ -135,7 +135,7 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 		listPage.openFirstPolicyRequestAction();
 		listPage.clickOnApproveOrRejectButton();
 		assertEquals(listPage.waitUntilApproveButtonEnabled(), "enabled",
-				GlobalConstants.VIEW_POLICY_REQUEST_APPROVED_STATUS);
+				GlobalConstants.VIEW_POLICY_REQUEST_APPROVE_DIALOG_READY);
 		listPage.clickOnApproveSubmitButton();
 		listPage.waitUntilFirstPolicyRequestRowContains(GlobalConstants.VIEW_POLICY_REQUEST_PARTNER_ID,
 				GlobalConstants.APPROVED);
@@ -157,7 +157,7 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 		listPage.openFirstPolicyRequestAction();
 		listPage.clickOnApproveOrRejectButton();
 		assertEquals(listPage.waitUntilApproveButtonEnabled(), "enabled",
-				GlobalConstants.VIEW_POLICY_REQUEST_REJECTED_STATUS);
+				GlobalConstants.VIEW_POLICY_REQUEST_REJECT_DIALOG_READY);
 		listPage.clickOnRejectButton();
 		listPage.waitUntilFirstPolicyRequestRowContains(GlobalConstants.VIEW_POLICY_REQUEST_PARTNER_ID,
 				GlobalConstants.REJECTED);
@@ -171,7 +171,7 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 	}
 
 	@Test(priority = 10, description = "Back returns to Partner - Policy Linking", dependsOnMethods = "viewRejectedPolicyRequest")
-	public void backReturnsToPolicyRequestListWithFilter() {
+	public void backReturnsToPolicyRequestList() {
 		PartnerPolicyMappingPage listPage = openPolicyRequestList();
 		filterByPartnerAndPolicy(listPage, GlobalConstants.VIEW_POLICY_REQUEST_POLICY_STEP1);
 		listPage.openFirstPolicyRequestAction();
@@ -181,11 +181,10 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 		listPage.clickOnViewBackButton();
 		assertEquals(listPage.waitUntilPageTitle(GlobalConstants.PARTNER_POLICY_LINKING_TITLE),
 				GlobalConstants.PARTNER_POLICY_LINKING_TITLE, GlobalConstants.VIEW_POLICY_REQUEST_BACK_RETURNS_TO_LIST);
-		// List remounts on Back; filters are not restored. Assert the list is usable again.
-		assertTrue(listPage.isFilterButtonEnabled(), GlobalConstants.VIEW_POLICY_REQUEST_BACK_RETURNS_TO_LIST);
+		assertFalse(listPage.isFilterResetButtonEnabledQuick(), GlobalConstants.VIEW_POLICY_REQUEST_BACK_CLEARS_FILTER);
 	}
 
-	@Test(priority = 11, description = "Partial workflow with only Request Policy completed shows unmapped sections", dependsOnMethods = "backReturnsToPolicyRequestListWithFilter")
+	@Test(priority = 11, description = "Partial workflow with only Request Policy completed shows unmapped sections", dependsOnMethods = "backReturnsToPolicyRequestList")
 	public void viewPartialWorkflowWithOnlyRequestPolicyCompleted() {
 		PartnerPolicyMappingPage viewPage = openView(GlobalConstants.VIEW_POLICY_REQUEST_POLICY_STEP1);
 		assertEquals(viewPage.getViewPolicyNameText(), GlobalConstants.VIEW_POLICY_REQUEST_POLICY_STEP1,
@@ -222,6 +221,9 @@ public class OnlineVerificationPartnerViewPolicyRequestTest extends BaseClass {
 				&& !dashboardPage.isPartnerAdminSideNavDisplayed()
 				&& !dashboardPage.isPartnerPolicyMappingTabDisplayed(),
 				GlobalConstants.VIEW_POLICY_REQUEST_NON_ADMIN_STAYS_ON_MAIN_PAGE);
+		dashboardPage.openAdminPolicyRequestListByUrl();
+		assertTrue(dashboardPage.isAccessDeniedPageDisplayed() && !dashboardPage.isPartnerPolicyMappingTabDisplayed(),
+				GlobalConstants.VIEW_POLICY_REQUEST_DIRECT_URL_DENIED);
 	}
 
 	private PartnerPolicyMappingPage openPolicyRequestList() {

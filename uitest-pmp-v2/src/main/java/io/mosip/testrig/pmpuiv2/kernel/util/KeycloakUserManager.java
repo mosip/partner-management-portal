@@ -183,8 +183,17 @@ public class KeycloakUserManager extends BaseTestCaseFunc {
 			availableRoles.add(match);
 		}
 		List<RoleRepresentation> currentRoles = userResource.roles().realmLevel().listAll();
-		if (!currentRoles.isEmpty()) {
-			userResource.roles().realmLevel().remove(currentRoles);
+		List<RoleRepresentation> rolesToRemove = new ArrayList<>();
+		for (RoleRepresentation currentRole : currentRoles) {
+			String roleName = currentRole.getName();
+			if (roleName.startsWith("default-roles") || "offline_access".equals(roleName)
+					|| "uma_authorization".equals(roleName)) {
+				continue;
+			}
+			rolesToRemove.add(currentRole);
+		}
+		if (!rolesToRemove.isEmpty()) {
+			userResource.roles().realmLevel().remove(rolesToRemove);
 		}
 		userResource.roles().realmLevel().add(availableRoles);
 	}

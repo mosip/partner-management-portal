@@ -52,9 +52,6 @@ public class MapCredentialTypePage extends BasePage {
 	@FindBy(id = "run_time_error_title")
 	private WebElement runtimeErrorTitle;
 
-	@FindBy(id = "something_went_wrong_home_btn")
-	private WebElement runtimeErrorHomeButton;
-
 	@FindBy(id = "filter_btn")
 	private WebElement filterButton;
 
@@ -165,28 +162,35 @@ public class MapCredentialTypePage extends BasePage {
 	}
 
 	public List<String> getCredentialTypeOptions() {
-		clickOnElement(credentialTypeDropdown);
-		new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> credentialTypeOptions.isEmpty() ? null
-				: Integer.valueOf(credentialTypeOptions.size()));
+		openCredentialTypeDropdown();
 		List<String> options = new ArrayList<>();
 		for (WebElement option : credentialTypeOptions) {
 			scrollIntoView(option);
 			options.add(getTextFromLocator(option).trim());
 		}
+		clickOnElement(credentialTypeDropdown);
 		return options;
 	}
 
 	public void selectCredentialType(String credentialType) {
-		clickOnElement(credentialTypeDropdown);
-		new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> credentialTypeOptions.isEmpty() ? null
-				: Integer.valueOf(credentialTypeOptions.size()));
+		openCredentialTypeDropdown();
+		List<String> found = new ArrayList<>();
 		for (WebElement option : credentialTypeOptions) {
 			scrollIntoView(option);
-			if (credentialType.equals(getTextFromLocator(option).trim())) {
+			String optionText = getTextFromLocator(option).trim();
+			found.add(optionText);
+			if (credentialType.equals(optionText)) {
 				clickOnElement(option);
 				return;
 			}
 		}
+		throw new IllegalStateException("Credential type not found: " + credentialType + ". Options: " + found);
+	}
+
+	private void openCredentialTypeDropdown() {
+		clickOnElement(credentialTypeDropdown);
+		new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> credentialTypeOptions.isEmpty() ? null
+				: Integer.valueOf(credentialTypeOptions.size()));
 	}
 
 	public void clickClearForm() {
@@ -242,20 +246,6 @@ public class MapCredentialTypePage extends BasePage {
 		});
 	}
 
-	public String waitUntilRuntimeErrorTitle(String expectedTitle) {
-		return new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
-			if (!isElementDisplayedQuick(runtimeErrorTitle, ABSENCE_CHECK_TIMEOUT)) {
-				return null;
-			}
-			String title = getTextFromLocator(runtimeErrorTitle);
-			return expectedTitle.equals(title == null ? "" : title.trim()) ? title.trim() : null;
-		});
-	}
-
-	public void clickRuntimeErrorHome() {
-		clickOnElement(runtimeErrorHomeButton);
-	}
-
 	public void filterByPartnerId(String partnerId) {
 		clickOnElement(filterButton);
 		enter(partnerIdFilter, partnerId);
@@ -291,24 +281,24 @@ public class MapCredentialTypePage extends BasePage {
 		clickOnElement(firstPolicyRequestAction);
 	}
 
-	public String waitUntilMapCredentialTypeActionEnabled() {
-		return new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
+	public boolean waitUntilMapCredentialTypeActionEnabled() {
+		return Boolean.TRUE.equals(new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
 			if (!isElementDisplayedQuick(mapCredentialTypeAction, ABSENCE_CHECK_TIMEOUT)) {
 				return null;
 			}
-			String className = mapCredentialTypeAction.getAttribute("class");
-			return className != null && !className.contains("pointer-events-none") ? "enabled" : null;
-		});
+			String className = getTextFromAttribute(mapCredentialTypeAction, "class");
+			return className != null && !className.contains("pointer-events-none") ? Boolean.TRUE : null;
+		}));
 	}
 
-	public String waitUntilMapCredentialTypeActionDisabled() {
-		return new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
+	public boolean waitUntilMapCredentialTypeActionDisabled() {
+		return Boolean.TRUE.equals(new WebDriverWait(driver, Duration.ofSeconds(20)).until(webDriver -> {
 			if (!isElementDisplayedQuick(mapCredentialTypeAction, ABSENCE_CHECK_TIMEOUT)) {
 				return null;
 			}
-			String className = mapCredentialTypeAction.getAttribute("class");
-			return className != null && className.contains("pointer-events-none") ? "disabled" : null;
-		});
+			String className = getTextFromAttribute(mapCredentialTypeAction, "class");
+			return className != null && className.contains("pointer-events-none") ? Boolean.TRUE : null;
+		}));
 	}
 
 	public void openMapCredentialTypeAction() {
