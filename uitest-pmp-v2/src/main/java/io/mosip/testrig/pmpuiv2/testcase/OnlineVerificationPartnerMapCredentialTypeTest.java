@@ -22,7 +22,6 @@ import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
 @Test(dependsOnGroups = { "PartnerAdminCreation" }, groups = { "OnlineVerificationPartnerMapCredentialTypeTest" })
 public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 
-	private static String dataSuffix;
 	private static String partnerId;
 	private static String policyName;
 	private static String secondPolicyName;
@@ -32,35 +31,34 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 
 	@Test(priority = 1, description = "Open Map Credential Type for an Online Verification Partner policy request")
 	public void openMapCredentialTypeForOnlineVerificationPartner() {
-		dataSuffix = BaseClass.data;
-		partnerId = "ovpcred" + dataSuffix;
-		configurationName = "facecfg" + dataSuffix;
+		partnerId = GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_ID;
+		policyName = GlobalConstants.MAP_CREDENTIAL_TYPE_POLICY_NAME;
+		configurationName = GlobalConstants.MAP_CREDENTIAL_TYPE_CONFIG_NAME;
 
-		createFaceConfiguration(configurationName, "faceprov" + dataSuffix);
+		createFaceConfiguration(configurationName, GlobalConstants.MAP_CREDENTIAL_TYPE_PROVIDER_NAME);
 		OnlineVerificationPartnerCertificateSteps.uploadAuthTrustCertificates(driver);
-		publishAuthPolicy("ovpcredpol" + dataSuffix);
+		publishAuthPolicy(policyName);
 		MispPartnerPage mispPartnerPage = navigateToCreatePartnerPage();
-		createPartner(mispPartnerPage, partnerId, "ovpcred" + dataSuffix + "@test.com");
+		createPartner(mispPartnerPage, partnerId, GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_EMAIL);
 		mispPartnerPage.clickOnCreatePartnerSubmitButton();
 		assertTrue(mispPartnerPage.isCreatePartnerSuccessMsgDisplayed(),
 				GlobalConstants.isCreatePartnerSuccessMsgDisplayed);
 		OnlineVerificationPartnerCertificateSteps.uploadPartnerCertificate(driver, mispPartnerPage);
 		new PartnerCertificatePage(driver).clickOnHomeButton();
 
-		requestPolicy(partnerId, "ovpcredpol" + dataSuffix);
+		requestPolicy(partnerId, policyName);
 		saveFaceMapping();
 		MapCredentialTypePage mapPage = new MapCredentialTypePage(driver);
 		assertEquals(mapPage.waitUntilPageTitle(GlobalConstants.MAP_CREDENTIAL_TYPE_TITLE),
 				GlobalConstants.MAP_CREDENTIAL_TYPE_TITLE, GlobalConstants.MAP_CREDENTIAL_TYPE_PAGE_OPENED);
-		assertEquals(mapPage.getMandatoryMappingBanner(), GlobalConstants.MAP_BIOMETRIC_EXTRACTOR_PROVIDER_BANNER,
+		assertEquals(mapPage.getMandatoryMappingBanner(), GlobalConstants.ONLINE_VERIFICATION_PARTNER_MANDATORY_MAPPING_BANNER,
 				GlobalConstants.ONLINE_VERIFICATION_PARTNER_MANDATORY_MAPPING_BANNER_DISPLAYED);
 		assertEquals(mapPage.getPartnerId(), partnerId, GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_ID_DISPLAYED);
 		assertEquals(mapPage.getPartnerType(), GlobalConstants.ONLINE_VERIFICATION_PARTNER_TYPE_CODE,
 				GlobalConstants.MAP_CREDENTIAL_TYPE_PARTNER_TYPE_DISPLAYED);
 		assertEquals(mapPage.getPolicyGroup(), GlobalConstants.DEFAULT_POLICYGROUP,
 				GlobalConstants.MAP_CREDENTIAL_TYPE_POLICY_GROUP_DISPLAYED);
-		policyName = mapPage.getPolicyName();
-		assertEquals(policyName, "ovpcredpol" + dataSuffix, GlobalConstants.MAP_CREDENTIAL_TYPE_POLICY_NAME_DISPLAYED);
+		assertEquals(mapPage.getPolicyName(), policyName, GlobalConstants.MAP_CREDENTIAL_TYPE_POLICY_NAME_DISPLAYED);
 		assertEquals(mapPage.waitUntilBiometricModalityPopulated(), GlobalConstants.BIOMETRIC_MODALITY_FACE,
 				GlobalConstants.MAP_CREDENTIAL_TYPE_MODALITY_DISPLAYED);
 		assertEquals(mapPage.waitUntilProviderConfigurationPopulated(), configurationName,
@@ -170,7 +168,7 @@ public class OnlineVerificationPartnerMapCredentialTypeTest extends BaseClass {
 
 	@Test(priority = 9, description = "Submit a second policy request for rejection", dependsOnMethods = "approveSubmittedPolicyRequestShowsApprovedStatus")
 	public void submitSecondPolicyRequestForRejection() {
-		secondPolicyName = "ovpcredpolb" + dataSuffix;
+		secondPolicyName = GlobalConstants.MAP_CREDENTIAL_TYPE_SECOND_POLICY_NAME;
 		publishAuthPolicy(secondPolicyName);
 		requestPolicy(partnerId, secondPolicyName);
 		saveFaceMapping();

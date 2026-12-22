@@ -421,12 +421,13 @@ public class BasePage {
 				return !element.isEnabled();
 			} catch (Exception retry) {
 				LogUtil.error("isElementDisabled retry failed: " + retry.getClass().getSimpleName());
-				return false;
+				takeScreenshot();
+				throw new IllegalStateException("Could not read the disabled state", retry);
 			}
 		} catch (Exception e) {
 			LogUtil.error("isElementDisabled failed: " + e.getClass().getSimpleName());
 			takeScreenshot();
-			return false;
+			throw new IllegalStateException("Could not read the disabled state", e);
 		}
 	}
 

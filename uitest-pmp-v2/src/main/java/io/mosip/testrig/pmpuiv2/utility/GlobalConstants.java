@@ -1571,7 +1571,13 @@ public class GlobalConstants {
 	public static final String AUTHENTICATION_PARTNER_ADDRESS = "authaddress";
 	public static final String AUTHENTICATION_PARTNER_CONTACT_NUMBER = "9797979797";
 	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_TITLE = "Map Biometric Extractor Provider";
-	public static final String MAP_BIOMETRIC_EXTRACTOR_PROVIDER_BANNER = "Note: For Online Verification Partners, mapping the policy to a Biometric Extractor Configuration and Credential Type is mandatory. If this mapping is not completed, the policy request cannot be approved. Please follow the steps on this page to complete the required mapping";
+	public static final String ONLINE_VERIFICATION_PARTNER_MANDATORY_MAPPING_BANNER = "Note: For Online Verification Partners, mapping the policy to a Biometric Extractor Configuration and Credential Type is mandatory. If this mapping is not completed, the policy request cannot be approved. Please follow the steps on this page to complete the required mapping";
+	public static final String MAP_CREDENTIAL_TYPE_PARTNER_ID = "pmpui-ovpcred";
+	public static final String MAP_CREDENTIAL_TYPE_PARTNER_EMAIL = "pmpui-ovpcred@test.com";
+	public static final String MAP_CREDENTIAL_TYPE_POLICY_NAME = "pmpui-ovpcredpol";
+	public static final String MAP_CREDENTIAL_TYPE_SECOND_POLICY_NAME = "pmpui-ovpcredpolb";
+	public static final String MAP_CREDENTIAL_TYPE_CONFIG_NAME = "pmpui-ovpcredcfg";
+	public static final String MAP_CREDENTIAL_TYPE_PROVIDER_NAME = "pmpui-ovpcredprov";
 	public static final String ONLINE_VERIFICATION_PARTNER_TYPE_CODE = "Online_Verification_Partner";
 	public static final String BIOMETRIC_MODALITY_FACE = "face";
 	public static final String BIOMETRIC_MODALITY_IRIS = "iris";

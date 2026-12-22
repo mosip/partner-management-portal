@@ -3,7 +3,6 @@ package io.mosip.testrig.pmpuiv2.pages;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -166,6 +165,7 @@ public class MapCredentialTypePage extends BasePage {
 			scrollIntoView(option);
 			options.add(getTextFromLocator(option).trim());
 		}
+		clickOnElement(credentialTypeDropdown);
 		return options;
 	}
 
@@ -177,7 +177,7 @@ public class MapCredentialTypePage extends BasePage {
 				return;
 			}
 		}
-		throw new NoSuchElementException(
+		throw new IllegalStateException(
 				"Credential type was not offered: " + credentialType + ". Options found: " + options);
 	}
 
