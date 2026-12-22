@@ -1,6 +1,5 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -19,7 +18,6 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
-import io.mosip.testrig.pmpuiv2.kernel.util.ConfigManager;
 import io.mosip.testrig.pmpuiv2.utility.LogUtil;
 
 public class ApiKeyPage extends BasePage {
@@ -617,7 +615,7 @@ public class ApiKeyPage extends BasePage {
 		click(policyNameDropdown);
 		enter(generatePolicyNameSearchInputBox, value);
 
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+		WebDriverWait wait = explicitWait();
 
 		try {
 			// wait until either data loads OR "No Data Available" disappears
@@ -706,6 +704,13 @@ public class ApiKeyPage extends BasePage {
 		clickOnElement(apiKeyView);
 	}
 
+	public void clickOnApiKeyViewButtonReopeningMenu() {
+		if (!isElementDisplayedQuick(By.id("api_key_view"), absenceCheckTime())) {
+			clickOnElement(apiListAction);
+		}
+		clickOnElement(apiKeyView);
+	}
+
 	public boolean isPartnerIdDescIconDisplayed() {
 		return isElementDisplayed(partnerId_desc_icon);
 	}
@@ -767,7 +772,7 @@ public class ApiKeyPage extends BasePage {
 	}
 
 	public boolean isFilterButtonEnabledQuick() {
-		return isElementDisplayedQuick(By.id("filter_btn"), ABSENCE_CHECK_TIMEOUT) && filterButton.isEnabled();
+		return isElementDisplayedQuick(By.id("filter_btn"), absenceCheckTime()) && filterButton.isEnabled();
 	}
 
 	public void clickOnFilterButton() {
@@ -929,7 +934,7 @@ public class ApiKeyPage extends BasePage {
 
 	public boolean isApiKeyDeactivatePopupDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//p[contains(text(), 'Do you want to Deactivate API Key')]"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isApiKeyDeactivateTitleDisplayed() {
@@ -1097,7 +1102,7 @@ public class ApiKeyPage extends BasePage {
 
 	public boolean isfilterResetButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("filter_reset_btn"),
-				ABSENCE_CHECK_TIMEOUT) && filterResetButton.isEnabled();
+				absenceCheckTime()) && filterResetButton.isEnabled();
 	}
 
 	public boolean isPartnerIdFilterHeaderDisplayed() {
@@ -1154,7 +1159,7 @@ public class ApiKeyPage extends BasePage {
 
 	public boolean isApplyFilterButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("apply_filter_btn"),
-				ABSENCE_CHECK_TIMEOUT) && applyFilterButton.isEnabled();
+				absenceCheckTime()) && applyFilterButton.isEnabled();
 	}
 
 	public void clickOnApplyFilterButton() {
@@ -1432,7 +1437,7 @@ public class ApiKeyPage extends BasePage {
 
 	public boolean isTodayDisabledInEditApiKeyExpiryDateCalendar() {
 		By todayDisabledLocator = By.cssSelector("div.react-datepicker__day--today.react-datepicker__day--disabled");
-		return isElementDisplayedQuick(todayDisabledLocator, Duration.ofSeconds(5));
+		return isElementDisplayedQuick(todayDisabledLocator, shortWaitTime());
 	}
 
 	public int getDisabledDayCountInEditApiKeyExpiryDateCalendar() {
@@ -1528,7 +1533,7 @@ public class ApiKeyPage extends BasePage {
 	}
 
 	public boolean isApiKeyDetailsPageDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//h1[text()='View API Key Details']"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//h1[text()='View API Key Details']"), absenceCheckTime());
 	}
 
 	public boolean isStatusDeavtivatedDisplayed() {
@@ -1615,7 +1620,7 @@ public class ApiKeyPage extends BasePage {
 		By dateCellLocator = By.xpath("//tr[starts-with(@id,'api_key_list_item')][1]/td[6]");
 
 		try {
-			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+			WebDriverWait wait = explicitWait();
 
 			WebElement dateCell = wait.until(ExpectedConditions.visibilityOfElementLocated(dateCellLocator));
 
@@ -1729,7 +1734,7 @@ public class ApiKeyPage extends BasePage {
 	public boolean isExpirationDateSameAsBrowserDateFormat(boolean isAdminView) {
 		WebElement expirationDateCell = isAdminView ? adminExpirationDateCell : partnerExpirationDateCell;
 		try {
-			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+			WebDriverWait wait = explicitWait();
 			String value = wait.until(ExpectedConditions.visibilityOf(expirationDateCell)).getText().trim();
 			LogUtil.step("API key expiration date from UI: " + value);
 
@@ -1756,7 +1761,7 @@ public class ApiKeyPage extends BasePage {
 		WebElement creationDateCell = isAdminView ? adminCreationDateCell : partnerCreationDateCell;
 		WebElement expirationDateCell = isAdminView ? adminExpirationDateCell : partnerExpirationDateCell;
 		try {
-			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+			WebDriverWait wait = explicitWait();
 			String created = wait.until(ExpectedConditions.visibilityOf(creationDateCell)).getText().trim();
 			String expiry = wait.until(ExpectedConditions.visibilityOf(expirationDateCell)).getText().trim();
 			LogUtil.step("Created: " + created + ", Expiry: " + expiry);
@@ -1788,7 +1793,7 @@ public class ApiKeyPage extends BasePage {
 	}
 
 	public boolean isApiKeyDetailsExpirationDateLabelDisplayed() {
-		if (isElementDisplayedQuick(By.id("api_key_details_expiration_date_label"), Duration.ofSeconds(5))) {
+		if (isElementDisplayedQuick(By.id("api_key_details_expiration_date_label"), shortWaitTime())) {
 			return true;
 		}
 		return isElementDisplayed(expirationDateLabelInAdminView);
@@ -1796,19 +1801,19 @@ public class ApiKeyPage extends BasePage {
 
 	public String getExpirationDateFromList(boolean isAdminView) {
 		WebElement expirationDateCell = isAdminView ? adminExpirationDateCell : partnerExpirationDateCell;
-		return new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+		return explicitWait()
 				.until(ExpectedConditions.visibilityOf(expirationDateCell)).getText().trim();
 	}
 
 	public String getExpirationDateFromIndividualView() {
-		if (isElementDisplayedQuick(By.id("api_key_details_expiration_date_context"), Duration.ofSeconds(5))) {
+		if (isElementDisplayedQuick(By.id("api_key_details_expiration_date_context"), shortWaitTime())) {
 			return getTextFromLocator(apiKeyDetailsExpirationDateContext).trim();
 		}
 		return getTextFromLocator(expirationDateContextInAdminView).trim();
 	}
 
 	public boolean isApiKeyDetailsExpirationDateContextDisplayed() {
-		if (isElementDisplayedQuick(By.id("api_key_details_expiration_date_context"), Duration.ofSeconds(5))) {
+		if (isElementDisplayedQuick(By.id("api_key_details_expiration_date_context"), shortWaitTime())) {
 			return true;
 		}
 		return isElementDisplayed(expirationDateContextInAdminView);
@@ -1852,7 +1857,7 @@ public class ApiKeyPage extends BasePage {
 		boolean clicked = false;
 		for (int attempt = 0; attempt < STALE_RETRY; attempt++) {
 			try {
-				new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+				explicitWait()
 						.until(ExpectedConditions.visibilityOf(row));
 				scrollIntoView(row);
 				row.click();
@@ -1869,7 +1874,7 @@ public class ApiKeyPage extends BasePage {
 			throw new RuntimeException("API key row never became clickable after " + STALE_RETRY + " attempts");
 		}
 
-		boolean detailsOpened = isElementDisplayedQuick(By.xpath("//h1[text()='View API Key Details']"), Duration.ofSeconds(5));
+		boolean detailsOpened = isElementDisplayedQuick(By.xpath("//h1[text()='View API Key Details']"), shortWaitTime());
 		if (detailsOpened) {
 			LogUtil.error("Deactivated API Key row opened the individual view");
 			takeScreenshot();
@@ -1883,7 +1888,7 @@ public class ApiKeyPage extends BasePage {
 
 	public boolean isExpirationDateStyledLikeOtherFields() {
 		WebElement expiration = isElementDisplayedQuick(By.id("api_key_details_expiration_date_label"),
-				Duration.ofSeconds(5)) ? apiKeyDetailsExpirationDateLabel : expirationDateLabelInAdminView;
+				shortWaitTime()) ? apiKeyDetailsExpirationDateLabel : expirationDateLabelInAdminView;
 
 		try {
 			for (String property : new String[] { "font-family", "font-size", "font-weight", "color" }) {

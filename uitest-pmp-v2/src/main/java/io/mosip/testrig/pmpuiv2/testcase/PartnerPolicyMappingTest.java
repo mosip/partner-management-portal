@@ -255,6 +255,8 @@ public class PartnerPolicyMappingTest extends BaseClass {
 		partnerPolicyMappingPage.clickOnStatusFilterDropdown();
 		partnerPolicyMappingPage.clickOnPendingForApprovalStatus();
 		partnerPolicyMappingPage.clickOnApplyFilterButton();
+		assertTrue(partnerPolicyMappingPage.waitForFirstRowOfPartner(GlobalConstants.AUTH_PARTNER_ID),
+				GlobalConstants.isPartnerListLoaded);
 		partnerPolicyMappingPage.clickOnPartnerListViewElipsisButton();
 		assertTrue(partnerPolicyMappingPage.isApproveRejectButtonEnabled(),
 				GlobalConstants.isApproveRejectButtonEnabled);

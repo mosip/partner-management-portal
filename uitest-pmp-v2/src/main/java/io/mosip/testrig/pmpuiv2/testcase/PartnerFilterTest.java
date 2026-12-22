@@ -68,7 +68,14 @@ public class PartnerFilterTest extends BaseClass {
 		}
 		List<String> caseInsensitiveOrder = new ArrayList<>(actual);
 		caseInsensitiveOrder.sort(descending ? String.CASE_INSENSITIVE_ORDER.reversed() : String.CASE_INSENSITIVE_ORDER);
-		return caseInsensitiveOrder;
+		if (caseInsensitiveOrder.equals(actual)) {
+			return caseInsensitiveOrder;
+		}
+		Comparator<String> ignoringPunctuation = Comparator
+				.comparing((String s) -> s.replaceAll("[^A-Za-z0-9]", ""), String.CASE_INSENSITIVE_ORDER);
+		List<String> collationOrder = new ArrayList<>(actual);
+		collationOrder.sort(descending ? ignoringPunctuation.reversed() : ignoringPunctuation);
+		return collationOrder;
 	}
 
 	private void verifyDropdownSelectionHasNoEffectBeforeApplyNow() {

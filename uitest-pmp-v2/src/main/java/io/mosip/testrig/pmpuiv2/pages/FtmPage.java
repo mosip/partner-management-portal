@@ -1,6 +1,5 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
-import java.time.Duration;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -13,7 +12,6 @@ import io.mosip.testrig.pmpuiv2.fw.util.PmpTestUtil;
 public class FtmPage extends BasePage {
 
 	// Used only to assert a submit was refused, so a short window is enough.
-	private static final Duration FTM_OUTCOME_TIMEOUT = Duration.ofSeconds(5);
 
 	@FindBy(xpath = "//*[contains(text(), 'successfully')]")
 	private WebElement successMessageForFtmCert;
@@ -649,7 +647,7 @@ public class FtmPage extends BasePage {
 	}
 
 	public boolean isAddFtmErrorMessageDisplayed() {
-		return isElementDisplayedQuick(By.id("add_ftm_error_msg"), FTM_OUTCOME_TIMEOUT);
+		return isElementDisplayedQuick(By.id("add_ftm_error_msg"), shortWaitTime());
 	}
 
 	public void clickOnStatusAscIcon() {
@@ -725,7 +723,7 @@ public class FtmPage extends BasePage {
 	}
 
 	public boolean isCertificateReuploadButtonDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("certificate_reupload_btn"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("certificate_reupload_btn"), absenceCheckTime());
 	}
 
 	public boolean isFtmChipDetailsCertificateContextDisplayed() {
@@ -773,7 +771,7 @@ public class FtmPage extends BasePage {
 	}
 
 	public boolean isApproveRejectPopupHeaderDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("approve-reject_popup_header"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("approve-reject_popup_header"), absenceCheckTime());
 	}
 
 	public boolean isApproveRejectPopupSubHeaderDisplayed() {
@@ -1070,12 +1068,12 @@ public class FtmPage extends BasePage {
 
 	public boolean isFtmListApproveRejectOptionIsDisabled() {
 		clickOnFtmListApproveRejectOption();
-		return !isElementDisplayedQuick(By.id("approve-reject_popup_title"), ABSENCE_CHECK_TIMEOUT);
+		return !isElementDisplayedQuick(By.id("approve-reject_popup_title"), absenceCheckTime());
 	}
 
 	public boolean isFtmListDeactivateOptionIsDisabled() {
 		clickOnFtmListDeactivateOption();
-		return !isElementDisplayedQuick(By.id("deactivate_popup_header"), ABSENCE_CHECK_TIMEOUT);
+		return !isElementDisplayedQuick(By.id("deactivate_popup_header"), absenceCheckTime());
 	}
 
 	public void clickOnCertificateUploadButton() {

@@ -1,6 +1,5 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
-import java.time.Duration;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -9,7 +8,6 @@ import org.openqa.selenium.support.FindBy;
 
 public class DashboardPage extends BasePage {
 
-	private static final Duration TERMS_AND_CONDITIONS_TIMEOUT = Duration.ofSeconds(3);
 
 	@FindBy(id = "header_user_profile_title")
 	private WebElement profileDropdown;
@@ -207,7 +205,7 @@ public class DashboardPage extends BasePage {
 	// The full-timeout variant costs the whole element timeout on a login that already accepted terms.
 	public boolean isTermsAndConditionsPopupDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//*[text()='Terms and Conditions']"),
-				TERMS_AND_CONDITIONS_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public void clickOnCheckbox() {

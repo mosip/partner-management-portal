@@ -82,7 +82,7 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.clickOnFilterButton();
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.AUTHPOLICY03);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.AUTHPOLICY03);
 		authPolicyPage.clickOnPolicyPublishButton();
 		authPolicyPage.clickOnPublishPolicyButton();
 		authPolicyPage.clickOnSuccessMsgCloseButton();
@@ -98,7 +98,7 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.clickOnFilterButton();
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.AUTHPOLICY09);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.AUTHPOLICY09);
 		authPolicyPage.clickOnPolicyPublishButton();
 		authPolicyPage.clickOnPublishPolicyButton();
 		authPolicyPage.clickOnSuccessMsgCloseButton();
@@ -114,14 +114,16 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.clickOnFilterButton();
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.DEACTIVATE_AUTH2);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_AUTH2);
 		authPolicyPage.clickOnPolicyPublishButton();
 		authPolicyPage.clickOnPublishPolicyButton();
 		authPolicyPage.clickOnSuccessMsgCloseButton();
 		authPolicyPage.clickOnPublishPolicyCloseButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_AUTH2);
 		authPolicyPage.clickOnDeactivateButton();
 		authPolicyPage.clickOnDeactivateConfirmButton();
+		assertTrue(authPolicyPage.waitForRowDeactivated(GlobalConstants.DEACTIVATE_AUTH2),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 
 		authPolicyPage.clickOnCreateAuthPolicyButton();
 		authPolicyPage.selectDeactivatedPolicyGroupInDropdown(GlobalConstants.DEACTIVATE_POLICYGROUP);
@@ -308,7 +310,7 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.clickOnDeactivatedAuthPolicy();
 		assertFalse(authPolicyPage.isPolicyViewPageTitleDisplayedQuick(),
 				GlobalConstants.isPolicyViewPageTitleDisplayed);
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_AUTH2);
 		assertTrue(authPolicyPage.isViewButtonDisplayed(), GlobalConstants.isViewButtonDisplayed);
 		assertTrue(authPolicyPage.isCloneButtonDisplayed(), GlobalConstants.isCloneButtonDisplayed);
 		authPolicyPage.clickOnPolicyGroupCloseButton();
@@ -359,7 +361,7 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.enterPolicyGroupInFilterBox(GlobalConstants.DEFAULT_POLICYGROUP);
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.AUTHPOLICY03);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.AUTHPOLICY03);
 		assertTrue(authPolicyPage.isViewButtonDisplayed(), GlobalConstants.isViewButtonDisplayed);
 		authPolicyPage.clickOnViewButton();
 		assertTrue(authPolicyPage.isPolicyViewPageTitleDisplayed(), GlobalConstants.isPolicyViewPageTitleDisplayed);
@@ -396,7 +398,7 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.enterPolicyGroupInFilterBox(GlobalConstants.DEFAULT_POLICYGROUP);
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.DEACTIVATE_AUTH2);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_AUTH2);
 		assertTrue(authPolicyPage.isViewButtonDisplayed(), GlobalConstants.isViewButtonDisplayed);
 		authPolicyPage.clickOnViewButton();
 		assertTrue(authPolicyPage.isPolicyViewPageTitleDisplayed(), GlobalConstants.isPolicyViewPageTitleDisplayed);
@@ -648,7 +650,7 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.selectDeactivateStatusFilter();
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.DEACTIVATE_AUTH2);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_AUTH2);
 		assertTrue(authPolicyPage.isCloneButtonEnabled(), GlobalConstants.isCloneButtonEnabled);
 
 		authPolicyPage.clickOnFilterResetButton();
@@ -781,7 +783,7 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.enterPolicyGroupInFilterBox(GlobalConstants.DEFAULT_POLICYGROUP);
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.DEACTIVATE_AUTH2);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_AUTH2);
 		assertTrue(authPolicyPage.isViewButtonEnabled(), GlobalConstants.isViewButtonEnabled);
 		assertTrue(authPolicyPage.isCloneButtonEnabled(), GlobalConstants.isCloneButtonEnabled);
 		authPolicyPage.clickOnDeactivateButton();
@@ -892,7 +894,7 @@ public class AuthPolicyTest extends BaseClass {
 		partnerPolicyMappingPage.enterpolicyGroupFilter(GlobalConstants.DEFAULT_POLICYGROUP);
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.AUTHPOLICY09);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.AUTHPOLICY09);
 		authPolicyPage.clickOnDeactivateButton();
 		authPolicyPage.clickOnDeactivateConfirmButton();
 		assertTrue(authPolicyPage.isPartnerPolicyLinkPendingErrorDisplayed(),
@@ -904,9 +906,11 @@ public class AuthPolicyTest extends BaseClass {
 		partnerPolicyMappingPage.enterpolicyGroupFilter(GlobalConstants.DEFAULT_POLICYGROUP);
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.AUTHPOLICY06);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.AUTHPOLICY06);
 		authPolicyPage.clickOnDeactivateButton();
 		authPolicyPage.clickOnDeactivateConfirmButton();
+		assertTrue(authPolicyPage.waitForRowDeactivated(GlobalConstants.AUTHPOLICY06),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 		basePage.navigateBack();
 		basePage.navigateForward();
 
@@ -983,9 +987,15 @@ public class AuthPolicyTest extends BaseClass {
 		policygroupPage.clickOnErrorPopupOkayBtn();
 		assertTrue(policiesPage.isPoliciesPolicyGroupTabDisplayed(), GlobalConstants.isPoliciesPolicyGroupTabDisplayed);
 
+		policygroupPage.clickOnCreatePolicyGroupButton();
+		policygroupPage.enterPolicyGroupName(GlobalConstants.GROUP_DEACTIVATED_AFTER_POLICIES);
+		policygroupPage.enterPolicyGroupNameDescription(GlobalConstants.GROUP_DEACTIVATED_AFTER_POLICIES);
+		policygroupPage.clickOnSubmitButton();
+		policygroupPage.clickOnSuccessGoBackButton();
+
 		policiesPage.clickOnAuthPolicyTab();
 		authPolicyPage.clickOnCreateAuthPolicyButton();
-		authPolicyPage.selectPolicyGroupDropdown(GlobalConstants.CHARACTERS_1);
+		authPolicyPage.selectPolicyGroupDropdown(GlobalConstants.GROUP_DEACTIVATED_AFTER_POLICIES);
 		authPolicyPage.enterPolicyName(GlobalConstants.AUTHPOLICY05);
 		authPolicyPage.enterpolicyDescription(GlobalConstants.AUTHPOLICY05_DESCRIPTION);
 		authPolicyPage.uploadPolicyData();
@@ -994,22 +1004,26 @@ public class AuthPolicyTest extends BaseClass {
 		authPolicyPage.clickOnFilterButton();
 		authPolicyPage.enterPolicyNameInFilter(GlobalConstants.AUTHPOLICY05);
 		authPolicyPage.clickOnApplyFilterButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.AUTHPOLICY05);
 		authPolicyPage.clickOnPolicyPublishButton();
 		authPolicyPage.clickOnPublishPolicyButton();
 		authPolicyPage.clickOnSuccessMsgCloseButton();
 		authPolicyPage.clickOnPublishPolicyCloseButton();
-		authPolicyPage.clickOnActionButton();
+		authPolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.AUTHPOLICY05);
 		authPolicyPage.clickOnDeactivateButton();
 		authPolicyPage.clickOnDeactivateConfirmButton();
+		assertTrue(authPolicyPage.waitForRowDeactivated(GlobalConstants.AUTHPOLICY05),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 
 		policiesPage.clickOnPoliciesPolicyGroupTab();
 		policygroupPage.clickOnFilterButton();
-		policygroupPage.clickOnPolicyGroupNameFilter(GlobalConstants.CHARACTERS_1);
+		policygroupPage.clickOnPolicyGroupNameFilter(GlobalConstants.GROUP_DEACTIVATED_AFTER_POLICIES);
 		policygroupPage.clickOnApplyFilterButton();
 		policygroupPage.clickOnPolicyGroupActionButton();
 		policygroupPage.clickOnDeactivateButton();
 		policygroupPage.clickOnDeactivateConfirmButton();
+		assertTrue(policygroupPage.waitForRowDeactivated(GlobalConstants.GROUP_DEACTIVATED_AFTER_POLICIES),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 
 	}
 

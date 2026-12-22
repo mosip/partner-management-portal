@@ -153,13 +153,15 @@ public class DatasharePolicyTest extends BaseClass {
 		basePage.scrollToEndPage();
 		datasharePolicyPage.clickOnSaveAsDraftButton();
 		datasharePolicyPage.clickOnGoBackButton();
-		datasharePolicyPage.clickOnActionButton();
+		datasharePolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_DATA1);
 		datasharePolicyPage.clickOnPublishButton();
 		datasharePolicyPage.clickOnPublishPolicyButton();
 		datasharePolicyPage.clickOnPublishPolicyCloseButton();
-		datasharePolicyPage.clickOnActionButton();
+		datasharePolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_DATA1);
 		datasharePolicyPage.clickOnDeactivateButton();
 		datasharePolicyPage.clickOnDeactivateConfirmButton();
+		assertTrue(datasharePolicyPage.waitForRowDeactivated(GlobalConstants.DEACTIVATE_DATA1),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 
 	}
 
@@ -312,14 +314,21 @@ public class DatasharePolicyTest extends BaseClass {
 		basePage.scrollToEndPage();
 		datasharePolicyPage.clickOnSaveAsDraftButton();
 		datasharePolicyPage.clickOnGoBackButton();
-		datasharePolicyPage.clickOnActionButton();
+		datasharePolicyPage.clickOnFilterButton();
+		datasharePolicyPage.clickOnPolicyGroupFilter(GlobalConstants.DEFAULT_POLICYGROUP);
+		datasharePolicyPage.enterPolicyNameInFilter(GlobalConstants.DEACTIVATE_DATA2);
+		datasharePolicyPage.clickOnApplyFilterButton();
+		datasharePolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_DATA2);
 		datasharePolicyPage.clickOnPublishButton();
 		datasharePolicyPage.clickOnPublishPolicyButton();
 		datasharePolicyPage.clickOnPublishPolicyCloseButton();
-		datasharePolicyPage.clickOnActionButton();
+		datasharePolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DEACTIVATE_DATA2);
 		datasharePolicyPage.clickOnDeactivateButton();
 		datasharePolicyPage.clickOnDeactivateConfirmButton();
+		assertTrue(datasharePolicyPage.waitForRowDeactivated(GlobalConstants.DEACTIVATE_DATA2),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 
+		datasharePolicyPage.clickOnFilterResetButton();
 		datasharePolicyPage.clickOnFilterButton();
 		datasharePolicyPage.clickOnPolicyGroupFilter(GlobalConstants.DEFAULT_POLICYGROUP);
 		datasharePolicyPage.selectDeactivateStatusFilter();
@@ -940,7 +949,7 @@ public class DatasharePolicyTest extends BaseClass {
 		datasharePolicyPage.clickOnPolicyGroupFilter(GlobalConstants.DEFAULT_POLICYGROUP);
 		datasharePolicyPage.enterPolicyNameInFilter(GlobalConstants.ALPHANUMERIC);
 		datasharePolicyPage.clickOnApplyFilterButton();
-		datasharePolicyPage.clickOnActionButton();
+		datasharePolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.ALPHANUMERIC);
 		datasharePolicyPage.clickOnDeactivateButton();
 		datasharePolicyPage.clickOnDeactivateConfirmButton();
 		assertTrue(datasharePolicyPage.isPartnerPolicyLinkPendingErrorDisplayed(),
@@ -952,7 +961,7 @@ public class DatasharePolicyTest extends BaseClass {
 		partnerPolicyMappingPage.enterpolicyGroupFilter(GlobalConstants.DEFAULT_POLICYGROUP);
 		datasharePolicyPage.enterPolicyNameInFilter(GlobalConstants.EDITDATAPOLICY1);
 		datasharePolicyPage.clickOnApplyFilterButton();
-		datasharePolicyPage.clickOnActionButton();
+		datasharePolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.EDITDATAPOLICY1);
 		datasharePolicyPage.clickOnDeactivateButton();
 		datasharePolicyPage.clickOnDeactivateConfirmButton();
 		assertTrue(datasharePolicyPage.isPartnerPolicyLinkPendingErrorDisplayed(),
@@ -964,9 +973,11 @@ public class DatasharePolicyTest extends BaseClass {
 		partnerPolicyMappingPage.enterpolicyGroupFilter(GlobalConstants.DEFAULT_POLICYGROUP);
 		datasharePolicyPage.enterPolicyNameInFilter(GlobalConstants.DATAPOLICY01);
 		datasharePolicyPage.clickOnApplyFilterButton();
-		datasharePolicyPage.clickOnActionButton();
+		datasharePolicyPage.clickOnActionButtonOfPolicy(GlobalConstants.DATAPOLICY01);
 		datasharePolicyPage.clickOnDeactivateButton();
 		datasharePolicyPage.clickOnDeactivateConfirmButton();
+		assertTrue(datasharePolicyPage.waitForRowDeactivated(GlobalConstants.DATAPOLICY01),
+				GlobalConstants.isPolicyStatusDeactivateDisplayed);
 		basePage.navigateBack();
 		basePage.navigateForward();
 

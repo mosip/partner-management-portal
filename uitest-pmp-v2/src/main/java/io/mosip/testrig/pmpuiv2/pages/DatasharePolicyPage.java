@@ -565,6 +565,7 @@ public class DatasharePolicyPage extends BasePage {
 
 	public void selectPolicyGroup(String value) {
 		clickOnElement(policyGroupDropdown);
+		waitForPolicyGroupListToLoad();
 		enter(policyGroupDropdownSearchInput, value);
 		try {
 			By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
@@ -641,7 +642,7 @@ public class DatasharePolicyPage extends BasePage {
 
 	public boolean isSaveAsDraftButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("create_policy_form_submit_btn"),
-				ABSENCE_CHECK_TIMEOUT) && policySaveAsDraftButton.isEnabled();
+				absenceCheckTime()) && policySaveAsDraftButton.isEnabled();
 	}
 
 	public void clickOnSaveAsDraftButton() {
@@ -778,7 +779,7 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public boolean isPolicyStatusDeactivateDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//div[text()='Deactivated']"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//div[text()='Deactivated']"), absenceCheckTime());
 	}
 
 	public void clickOnDeactivatedPolicy() {
@@ -791,7 +792,7 @@ public class DatasharePolicyPage extends BasePage {
 
 	public boolean isApplyFilterButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("apply_filter__btn"),
-				ABSENCE_CHECK_TIMEOUT) && applyFilterButton.isEnabled();
+				absenceCheckTime()) && applyFilterButton.isEnabled();
 	}
 
 	public boolean isNoResultsFoundMessageDisplayed() {
@@ -827,23 +828,12 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public void selectPolicyGroupDropdown(String value) {
-
-		clickOnElement(policyGroupDropdown);
-		clearTextBox(policyGroupDropdownSearchInput);
-		enter(policyGroupDropdownSearchInput, value);
-
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-
-		try {
-			waitScrollAndClick(policyGroupOption);
-		} catch (TimeoutException | NoSuchElementException e) {
-			logger.warn("Policy group not found: " + value);
-			throw new NoSuchElementException("Failed to select policy group: " + value, e);
-		}
+		selectFromPolicyGroupSelector(policyGroupDropdown, policyGroupDropdownSearchInput, value);
 	}
 
 	public void enterDeactivatedPolicyGroup(String value) {
 		clickOnElement(policyGroupDropdown);
+		waitForPolicyGroupListToLoad();
 		enter(policyGroupDropdownSearchInput, value);
 	}
 
@@ -968,7 +958,7 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public boolean isFilterButtonDisplayedOrEnabledQuick() {
-		return isElementDisplayedQuick(By.id("filter_btn"), ABSENCE_CHECK_TIMEOUT) && filterButton.isEnabled();
+		return isElementDisplayedQuick(By.id("filter_btn"), absenceCheckTime()) && filterButton.isEnabled();
 	}
 
 	public void clickOnDatasharePolicyList1() {
@@ -988,7 +978,7 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public boolean isViewDatasharePolicyPageTitleDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//h1[text()='View Datashare Policy']"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//h1[text()='View Datashare Policy']"), absenceCheckTime());
 	}
 
 	public void clickOnViewBackButton() {
@@ -997,6 +987,12 @@ public class DatasharePolicyPage extends BasePage {
 
 	public void clickOnActionButton() {
 		clickOnElement(actionButton);
+	}
+
+	public void clickOnActionButtonOfPolicy(String policyName) {
+		By threeDotsButton = By.xpath(
+				"//td[normalize-space()='" + policyName + "']/parent::tr//button[contains(@id,'policies_list_view')]");
+		click(threeDotsButton);
 	}
 
 	public void clickOnPublishButton() {
@@ -1032,7 +1028,7 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public boolean isPublishConfirmationPopupDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//h3[text()='Publish Policy']"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//h3[text()='Publish Policy']"), absenceCheckTime());
 	}
 
 	public boolean isPublishPolicyInfoMessageisplayed() {
@@ -1173,11 +1169,12 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public boolean isPolicyDataBoxEnabled() {
-		return isElementEnabled(policyDataBox);
+		// The box stays disabled until the UI has read the uploaded policy file
+		return waitUntilEnabled(policyDataBox);
 	}
 
 	public boolean isPolicyDataBoxEnabledQuick() {
-		return isElementDisplayedQuick(By.id("policy_data_box"), ABSENCE_CHECK_TIMEOUT) && policyDataBox.isEnabled();
+		return isElementDisplayedQuick(By.id("policy_data_box"), absenceCheckTime()) && policyDataBox.isEnabled();
 	}
 
 	public boolean isPolicyDataContentDisplayed() {
@@ -1233,7 +1230,7 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public boolean isClonePolicyPopupTitleDisplayedQuick() {
-		return isElementDisplayedQuick(By.xpath("//h3[text()='Clone Policy']"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//h3[text()='Clone Policy']"), absenceCheckTime());
 	}
 
 	public boolean isClonePolicyInfoMessageDisplayed() {
@@ -1246,6 +1243,8 @@ public class DatasharePolicyPage extends BasePage {
 
 	public void clickOnClonePolicyGroupDropdown() {
 		clickOnElement(clonePolicyGroupDropdown);
+		// Typing before the unfiltered list arrives lets that slower response overwrite the search results
+		waitForPolicyGroupListToLoad();
 	}
 
 	public boolean isClonePolicyGroupSearchInputDisplayed() {
@@ -1266,19 +1265,11 @@ public class DatasharePolicyPage extends BasePage {
 	}
 
 	public void selectPolicyGroupForClone(String value) {
-		clickOnElement(clonePolicyGroupDropdown);
-		clickOnElement(clonePolicyGroupDropdownSearchInput);
-		enter(clonePolicyGroupDropdownSearchInput, value);
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-		click(policyGroupOption);
+		selectFromPolicyGroupSelector(clonePolicyGroupDropdown, clonePolicyGroupDropdownSearchInput, value);
 	}
 
 	public void selectValidPolicyGroupForClone(String value) {
-		clickOnElement(clonePolicyGroupDropdown);
-		clickOnElement(clonePolicyGroupDropdownSearchInput);
-		enter(clonePolicyGroupDropdownSearchInput, value);
-		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
-		click(policyGroupOption);
+		selectFromPolicyGroupSelector(clonePolicyGroupDropdown, clonePolicyGroupDropdownSearchInput, value);
 	}
 
 	public boolean isClonePolicyButtonAvailable() {
@@ -1295,7 +1286,7 @@ public class DatasharePolicyPage extends BasePage {
 
 	public boolean isClonePolicyButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("clone_policy_button"),
-				ABSENCE_CHECK_TIMEOUT) && clonePolicyButton.isEnabled();
+				absenceCheckTime()) && clonePolicyButton.isEnabled();
 	}
 
 	public void clickOnClonePolicyButton() {
@@ -1312,7 +1303,7 @@ public class DatasharePolicyPage extends BasePage {
 
 	public boolean isClonePolicyCancelButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("clone_policy_cancel"),
-				ABSENCE_CHECK_TIMEOUT) && clonePolicyCancelButton.isEnabled();
+				absenceCheckTime()) && clonePolicyCancelButton.isEnabled();
 	}
 
 	public boolean isClonePolicyCloseButtonEnabled() {
@@ -1353,7 +1344,7 @@ public class DatasharePolicyPage extends BasePage {
 
 	public boolean isDeactivatePolicyPopupDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//p[contains(text(), 'Do you want to deactivate Policy')]"),
-				ABSENCE_CHECK_TIMEOUT);
+				absenceCheckTime());
 	}
 
 	public boolean isDeactivatePolicyPopupTitleDisplayed() {

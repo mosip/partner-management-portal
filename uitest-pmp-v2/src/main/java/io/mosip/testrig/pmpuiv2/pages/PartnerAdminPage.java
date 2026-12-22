@@ -1,6 +1,5 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -24,8 +23,6 @@ import io.mosip.testrig.pmpuiv2.utility.WaitUtil;
 
 public class PartnerAdminPage extends BasePage {
 
-	private static final Duration SHORT_ABSENCE_TIMEOUT = Duration.ofSeconds(3);
-	private static final Duration LIST_LOAD_TIMEOUT = Duration.ofSeconds(20);
 	private static final int POPUP_CENTRING_TOLERANCE_PX = 2;
 	private static final int STALE_READ_RETRY = 3;
 
@@ -444,6 +441,8 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public void clickOnFilterButton() {
+		// After "Reset Filter" the full partner list reloads, which can take a while on large environments.
+		waitForElementVisible(filterbtnTrigger);
 		clickOnElement(filterbtnTrigger);
 	}
 
@@ -552,6 +551,7 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public void clickOnActionsButton() {
+		waitForElementVisible(actionsButton);
 		clickOnElement(actionsButton);
 	}
 
@@ -585,12 +585,12 @@ public class PartnerAdminPage extends BasePage {
 
 	// Callers must wait for the unfiltered list before opening the filter panel, or it reads empty.
 	public boolean isPartnerListLoaded() {
-		return isElementDisplayedQuick(By.id("partner_list_item1"), LIST_LOAD_TIMEOUT);
+		return isElementDisplayedQuick(By.id("partner_list_item1"), waitTime());
 	}
 
 	public boolean isPartnerListLoaded(String expectedPartnerId) {
 		try {
-			new WebDriverWait(driver, LIST_LOAD_TIMEOUT).until(ExpectedConditions
+			explicitWait().until(ExpectedConditions
 					.textToBePresentInElementLocated(By.xpath("//tr[@id='partner_list_item1']/td[1]"), expectedPartnerId));
 			return true;
 		} catch (TimeoutException e) {
@@ -600,7 +600,7 @@ public class PartnerAdminPage extends BasePage {
 
 	public boolean isPartnerListLoadedByEmail(String expectedEmail) {
 		try {
-			new WebDriverWait(driver, LIST_LOAD_TIMEOUT).until(ExpectedConditions
+			explicitWait().until(ExpectedConditions
 					.textToBePresentInElementLocated(By.xpath("//tr[@id='partner_list_item1']/td[5]"), expectedEmail));
 			return true;
 		} catch (TimeoutException e) {
@@ -635,7 +635,7 @@ public class PartnerAdminPage extends BasePage {
 
 	public String getStatusFilterOptionText(int optionNumber) {
 		By option = By.id("status_filter_option" + optionNumber);
-		new WebDriverWait(driver, LIST_LOAD_TIMEOUT).until(ExpectedConditions.visibilityOfElementLocated(option));
+		explicitWait().until(ExpectedConditions.visibilityOfElementLocated(option));
 		return getCellTextWithStaleRetry(option);
 	}
 
@@ -680,7 +680,7 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public boolean isDeactivatePopupHeaderDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("deactivate_popup_header"), SHORT_ABSENCE_TIMEOUT);
+		return isElementDisplayedQuick(By.id("deactivate_popup_header"), absenceCheckTime());
 	}
 
 	public boolean isDeactivatePopupDescriptionDisplayed() {
@@ -803,7 +803,7 @@ public class PartnerAdminPage extends BasePage {
 	private String getCellTextWithStaleRetry(By locator) {
 		for (int attempt = 1; attempt <= STALE_READ_RETRY; attempt++) {
 			try {
-				return new WebDriverWait(driver, LIST_LOAD_TIMEOUT)
+				return explicitWait()
 						.until(ExpectedConditions.visibilityOfElementLocated(locator)).getText().trim();
 			} catch (StaleElementReferenceException stale) {
 				LogUtil.step("Cell read went stale. Retry " + attempt + "/" + STALE_READ_RETRY);
@@ -815,7 +815,7 @@ public class PartnerAdminPage extends BasePage {
 	private List<String> getColumnValuesWithStaleRetry(By locator) {
 		for (int attempt = 1; attempt <= STALE_READ_RETRY; attempt++) {
 			try {
-				List<WebElement> cells = new WebDriverWait(driver, LIST_LOAD_TIMEOUT)
+				List<WebElement> cells = explicitWait()
 						.until(ExpectedConditions.numberOfElementsToBeMoreThan(locator, 0));
 				List<String> values = new ArrayList<>();
 				for (WebElement cell : cells) {
@@ -836,7 +836,7 @@ public class PartnerAdminPage extends BasePage {
 			.cssSelector("svg[id$='_asc_icon'], svg[id$='_desc_icon']");
 
 	public int getSortIconCountForColumn(String columnId) {
-		isElementDisplayedQuick(ANY_COLUMN_SORT_ICON, LIST_LOAD_TIMEOUT);
+		isElementDisplayedQuick(ANY_COLUMN_SORT_ICON, waitTime());
 		return getElementCount(By.id(columnId + "_asc_icon")) + getElementCount(By.id(columnId + "_desc_icon"));
 	}
 
@@ -864,7 +864,7 @@ public class PartnerAdminPage extends BasePage {
 			.xpath("//span[starts-with(normalize-space(text()),'Invalid character.')]");
 
 	public boolean isInvalidCharacterErrorDisplayed() {
-		return isElementDisplayedQuick(INVALID_CHARACTER_ERROR, SHORT_ABSENCE_TIMEOUT);
+		return isElementDisplayedQuick(INVALID_CHARACTER_ERROR, absenceCheckTime());
 	}
 
 	public String getInvalidCharacterErrorText() {
@@ -881,7 +881,7 @@ public class PartnerAdminPage extends BasePage {
 
 	public boolean waitForFilteredCountToChangeFrom(int previousCount) {
 		try {
-			new WebDriverWait(driver, LIST_LOAD_TIMEOUT)
+			explicitWait()
 					.until(driver -> getFilteredPartnersCountFromSubtitle() != previousCount);
 			return true;
 		} catch (TimeoutException e) {
@@ -891,7 +891,7 @@ public class PartnerAdminPage extends BasePage {
 
 	public boolean waitForFirstRowPartnerIdToChangeFrom(String previousPartnerId) {
 		try {
-			new WebDriverWait(driver, LIST_LOAD_TIMEOUT)
+			explicitWait()
 					.until(driver -> !previousPartnerId.equals(getFirstRowPartnerId()));
 			return true;
 		} catch (TimeoutException e) {
@@ -909,7 +909,7 @@ public class PartnerAdminPage extends BasePage {
 	}
 
 	public boolean isNoResultsFoundQuick() {
-		return isElementDisplayedQuick(By.xpath("//p[text()='No Results Found']"), SHORT_ABSENCE_TIMEOUT);
+		return isElementDisplayedQuick(By.xpath("//p[text()='No Results Found']"), absenceCheckTime());
 	}
 
 	public String getPartnerStatusInViewPartnerDetails() {
@@ -928,12 +928,12 @@ public class PartnerAdminPage extends BasePage {
 
 	public boolean isDownloadCertificateButtonEnabledInViewPartnerPageQuick() {
 		return isElementDisplayedQuick(By.id("download_partner_cer_btn"),
-				SHORT_ABSENCE_TIMEOUT) && downloadCertificateButtonInViewPartnerPage.isEnabled();
+				absenceCheckTime()) && downloadCertificateButtonInViewPartnerPage.isEnabled();
 	}
 
 	// Waits on the first badge - the rows exist before the filtered response paints their status text.
 	public boolean areAllPartnerRowStatusesDeactivated() {
-		new WebDriverWait(driver, LIST_LOAD_TIMEOUT).until(ExpectedConditions.visibilityOfElementLocated(FIRST_ROW_STATUS_BADGE));
+		explicitWait().until(ExpectedConditions.visibilityOfElementLocated(FIRST_ROW_STATUS_BADGE));
 		List<WebElement> statusCells = driver
 				.findElements(By.xpath("//tr[starts-with(@id,'partner_list_item')]/td[7]/div"));
 		StringBuilder observed = new StringBuilder();

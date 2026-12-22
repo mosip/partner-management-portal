@@ -203,7 +203,7 @@ public class BaseClass {
 	    DriverManager.setDriver(driver);
 	    this.driver = driver;
 
-	    driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(30));
+	    driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(ConfigManager.getTimeout()));
 
 	    if (!isHeadless) {
 	        driver.manage().window().maximize();

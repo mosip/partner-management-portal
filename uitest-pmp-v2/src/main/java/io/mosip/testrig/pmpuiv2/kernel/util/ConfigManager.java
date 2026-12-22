@@ -650,13 +650,36 @@ public class ConfigManager {
 		return prop;
 	}
 
+	private static int getWaitSeconds(String key) {
+		String configured = propsKernel.getProperty(key);
+		if (configured == null || configured.isBlank()) {
+			throw new IllegalStateException("Wait time '" + key + "' is not set in Kernel.properties");
+		}
+		try {
+			return Integer.parseInt(configured.trim());
+		} catch (NumberFormatException e) {
+			throw new IllegalStateException("Wait time '" + key + "' in Kernel.properties must be a whole number of seconds, but is '" + configured + "'", e);
+		}
+	}
+
 	public static int getTimeout() {
-	    try {
-	        return Integer.parseInt(propsKernel.getProperty("explicitWaitTimeout", "30"));
-	    } catch (NumberFormatException e) {
-	        logger.error("Invalid explicitWaitTimeout value in config.properties. Using default 30 seconds.");
-	        return 30;
-	    }
+		return getWaitSeconds("explicitWaitTimeout");
+	}
+
+	public static int getShortWaitTimeout() {
+		return getWaitSeconds("shortWaitTimeout");
+	}
+
+	public static int getAbsenceCheckTimeout() {
+		return getWaitSeconds("absenceCheckTimeout");
+	}
+
+	public static int getElementLookupTimeout() {
+		return getWaitSeconds("elementLookupTimeout");
+	}
+
+	public static int getDropdownRetryTimeout() {
+		return getWaitSeconds("dropdownRetryTimeout");
 	}
 
 }

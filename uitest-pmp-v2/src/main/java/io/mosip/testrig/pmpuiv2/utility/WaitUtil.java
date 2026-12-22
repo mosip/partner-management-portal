@@ -21,6 +21,12 @@ public class WaitUtil {
 	        .until(ExpectedConditions.visibilityOf(element));
 	}
 
+	public static void waitForVisibility(WebDriver driver, WebElement element, Duration timeout) {
+	    WebDriverWait wait = new WebDriverWait(driver, timeout);
+	    wait.ignoring(StaleElementReferenceException.class)
+	        .until(ExpectedConditions.visibilityOf(element));
+	}
+
 	public static void waitForClickability(WebDriver driver, WebElement element) {
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(TIMEOUT));
 		wait.until(ExpectedConditions.refreshed(ExpectedConditions.elementToBeClickable(element)));

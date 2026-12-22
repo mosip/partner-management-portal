@@ -1,6 +1,8 @@
 package io.mosip.testrig.pmpuiv2.pages;
 
+
 import io.mosip.testrig.pmpuiv2.utility.GlobalConstants;
+import io.mosip.testrig.pmpuiv2.utility.LogUtil;
 import org.openqa.selenium.*;
 import org.openqa.selenium.support.FindBy;
 
@@ -441,7 +443,7 @@ public class PartnerPolicyMappingPage extends BasePage {
 	}
 
 	public boolean isFilterButtonEnabledQuick() {
-		return isElementDisplayedQuick(By.id("filter_btn"), ABSENCE_CHECK_TIMEOUT) && filterButton.isEnabled();
+		return isElementDisplayedQuick(By.id("filter_btn"), absenceCheckTime()) && filterButton.isEnabled();
 	}
 
 	public boolean isFilterButtonDisabled() {
@@ -464,6 +466,12 @@ public class PartnerPolicyMappingPage extends BasePage {
 		clickOnElement(applyFilterButton);
 	}
 
+	public boolean waitForFirstRowOfPartner(String partnerId) {
+		return isElementDisplayedQuick(
+				By.xpath("//tr[@id='partner_list_item1'][td[normalize-space()='" + partnerId + "']]"),
+				waitTime());
+	}
+
 	public void clickOnPartnerListViewElipsisButton() {
 		clickOnElement(partnerListViewElipsisButton);
 	}
@@ -478,7 +486,7 @@ public class PartnerPolicyMappingPage extends BasePage {
 
 	public boolean isApproveOrRejectConfirmationPopupDisplayedQuick() {
 		return isElementDisplayedQuick(By.xpath("//p[contains(text(), 'Do you want to Approve/Reject the Policy')]"),
-				ABSENCE_CHECK_TIMEOUT) && confirmationPopup.isEnabled();
+				absenceCheckTime()) && confirmationPopup.isEnabled();
 	}
 
 	public boolean isPolicyPopupSubtitleDisplayed() {
@@ -654,7 +662,7 @@ public class PartnerPolicyMappingPage extends BasePage {
 	}
 
 	public boolean isFilterResetButtonDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("filter_reset_btn"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("filter_reset_btn"), absenceCheckTime());
 	}
 
 	public boolean isFilterResetButtonEnabled() {
@@ -663,7 +671,7 @@ public class PartnerPolicyMappingPage extends BasePage {
 
 	public boolean isFilterResetButtonEnabledQuick() {
 		return isElementDisplayedQuick(By.id("filter_reset_btn"),
-				ABSENCE_CHECK_TIMEOUT) && filterResetButton.isEnabled();
+				absenceCheckTime()) && filterResetButton.isEnabled();
 	}
 
 	public boolean isViewButtoEnabled() {
@@ -1026,6 +1034,12 @@ public class PartnerPolicyMappingPage extends BasePage {
 		By partnerTypeOption = By
 				.xpath("//button[contains(@id,'request_policy_partner_type_option') and text()='" + partnerType + "']");
 		click(partnerTypeOption);
+		waitForElementVisible(requestPolicyPartnerIdDropdown);
+		if (isElementDisplayedQuick(By.id("blocker_prompt_description"), absenceCheckTime())) {
+			takeScreenshot();
+			throw new IllegalStateException("Partner list for partner type '" + partnerType
+					+ "' did not load: the UI request timed out (PMS axiosTimeout) and the unsaved-changes prompt is shown.");
+		}
 	}
 
 	public String getPartnerType() {
@@ -1033,7 +1047,7 @@ public class PartnerPolicyMappingPage extends BasePage {
 	}
 
 	public void selectPartnerIdDropdown(String value) {
-		clickOnElement(requestPolicyPartnerIdDropdown);
+		openPartnerIdDropdown();
 		clearTextBox(requestPolicyPartnerIdSearchInput);
 		enter(requestPolicyPartnerIdSearchInput, value);
 
@@ -1047,8 +1061,27 @@ public class PartnerPolicyMappingPage extends BasePage {
 		}
 	}
 
+	private void openPartnerIdDropdown() {
+		By searchInput = By.id("request_policy_partner_id_search_input");
+		for (int attempt = 1; attempt <= 3; attempt++) {
+			if (isElementDisplayedQuick(searchInput, absenceCheckTime())) {
+				return;
+			}
+			clickOnElement(requestPolicyPartnerIdDropdown);
+			if (isElementDisplayedQuick(searchInput, shortWaitTime())) {
+				return;
+			}
+			LogUtil.step("Partner ID dropdown did not open. Retry " + attempt + "/3");
+		}
+		By errorMsg = By.xpath("//*[@id='request_policy_error_msg' or contains(@id,'error_msg')]");
+		if (isElementDisplayedQuick(errorMsg, absenceCheckTime())) {
+			LogUtil.error("Request Policy page shows an error: " + driver.findElement(errorMsg).getText());
+		}
+		takeScreenshot();
+	}
+
 	public void searchPartnerIdInDropdown(String value) {
-		clickOnElement(requestPolicyPartnerIdDropdown);
+		openPartnerIdDropdown();
 		clearTextBox(requestPolicyPartnerIdSearchInput);
 		enter(requestPolicyPartnerIdSearchInput, value);
 	}

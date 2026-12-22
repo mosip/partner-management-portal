@@ -122,7 +122,7 @@ public class ViewDeviceDetailsPage extends BasePage {
 	}
 
 	public boolean isDeviceDetailsPageTitleDisplayedQuick() {
-		return isElementDisplayedQuick(By.id("page_title"), ABSENCE_CHECK_TIMEOUT);
+		return isElementDisplayedQuick(By.id("page_title"), absenceCheckTime());
 	}
 
 	public String getBreadcrumbText() {

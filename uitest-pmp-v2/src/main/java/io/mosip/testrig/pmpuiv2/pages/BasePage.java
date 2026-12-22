@@ -43,7 +43,6 @@ public class BasePage {
 
 	protected WebDriver driver;
 	protected static final int STALE_RETRY = 2;
-	protected static final Duration ABSENCE_CHECK_TIMEOUT = Duration.ofSeconds(3);
 	private static final String REDACTED_VALUE = "***";
 	protected static final Logger logger = Logger.getLogger(BasePage.class);
 
@@ -63,7 +62,7 @@ public class BasePage {
 
 	public BasePage(WebDriver driver) {
 		this.driver = driver;
-		PageFactory.initElements(new AjaxElementLocatorFactory(driver, 15), this);
+		PageFactory.initElements(new AjaxElementLocatorFactory(driver, ConfigManager.getElementLookupTimeout()), this);
 	}
 
 	public static String getDateTime() {
@@ -72,8 +71,32 @@ public class BasePage {
 		return dtf.format(now);
 	}
 
+	protected static Duration waitTime() {
+		return Duration.ofSeconds(ConfigManager.getTimeout());
+	}
+
+	protected static Duration shortWaitTime() {
+		return Duration.ofSeconds(ConfigManager.getShortWaitTimeout());
+	}
+
+	protected static Duration absenceCheckTime() {
+		return Duration.ofSeconds(ConfigManager.getAbsenceCheckTimeout());
+	}
+
+	protected static Duration dropdownRetryTime() {
+		return Duration.ofSeconds(ConfigManager.getDropdownRetryTimeout());
+	}
+
+	protected WebDriverWait explicitWait() {
+		return new WebDriverWait(driver, waitTime());
+	}
+
 	public void waitForElementVisible(WebElement element) {
 		WaitUtil.waitForVisibility(driver, element);
+	}
+
+	public void waitForElementVisible(WebElement element, Duration timeout) {
+		WaitUtil.waitForVisibility(driver, element, timeout);
 	}
 
 	protected void waitForElementClickable(WebElement element) {
@@ -101,6 +124,7 @@ public class BasePage {
 				LogUtil.step("Stale element detected. Retry " + attempts + "/" + STALE_RETRY);
 			} catch (ElementClickInterceptedException intercepted) {
 				LogUtil.step("Click intercepted. Falling back to JS click.");
+				logInterceptDetails(intercepted);
 				jsClick(element);
 				return;
 			} catch (ElementNotInteractableException ei) {
@@ -143,6 +167,7 @@ public class BasePage {
 
 			} catch (ElementClickInterceptedException intercepted) {
 				LogUtil.step("Click intercepted. Falling back to JS click.");
+				logInterceptDetails(intercepted);
 				jsClick(locator);
 				return;
 			} catch (ElementNotInteractableException e) {
@@ -316,14 +341,14 @@ public class BasePage {
 
 		while (attempts < 2) {
 			try {
-				WebElement dropdown = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+				WebElement dropdown = explicitWait()
 						.until(ExpectedConditions.elementToBeClickable(dropdownLocator));
 
 				dropdown.click();
 
 				By optionLocator = By.xpath("//div[contains(@class,'menu')]//*[contains(text(),'" + value + "')]");
 
-				WebElement option = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+				WebElement option = explicitWait()
 						.until(ExpectedConditions.elementToBeClickable(optionLocator));
 
 				option.click();
@@ -375,6 +400,18 @@ public class BasePage {
 		LogUtil.verify("Checking is element is displayed: ", element);
 		try {
 			WaitUtil.waitForVisibility(driver, element);
+			return true;
+		} catch (Exception e) {
+			LogUtil.error("isElementDisplayed failed: " + e.getClass().getSimpleName());
+			takeScreenshot();
+			return false;
+		}
+	}
+
+	protected boolean isElementDisplayed(WebElement element, Duration timeout) {
+		LogUtil.verify("Checking is element is displayed: ", element);
+		try {
+			WaitUtil.waitForVisibility(driver, element, timeout);
 			return true;
 		} catch (Exception e) {
 			LogUtil.error("isElementDisplayed failed: " + e.getClass().getSimpleName());
@@ -449,7 +486,7 @@ public class BasePage {
 		LogUtil.verify("Checking if element is enabled: ", locator);
 
 		try {
-			WebElement element = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			WebElement element = explicitWait()
 					.until(ExpectedConditions.visibilityOfElementLocated(locator));
 
 			return element.isEnabled();
@@ -614,7 +651,7 @@ public class BasePage {
 
 	protected boolean waitForElementText(WebElement element, String expectedText) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			return explicitWait()
 					.until(driver -> expectedText.equalsIgnoreCase(element.getText().trim()));
 		} catch (TimeoutException e) {
 			LogUtil.step("Element text did not settle to: " + expectedText);
@@ -624,7 +661,7 @@ public class BasePage {
 
 	protected boolean waitForFieldValue(WebElement element, String expectedValue) {
 		try {
-			return new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()))
+			return explicitWait()
 					.until(ExpectedConditions.attributeToBe(element, "value", expectedValue));
 		} catch (TimeoutException e) {
 			return false;
@@ -799,6 +836,13 @@ public class BasePage {
 		js.executeScript("window.scrollTo(0, 0);");
 	}
 
+	private void logInterceptDetails(ElementClickInterceptedException intercepted) {
+		String message = intercepted.getMessage();
+		if (message != null) {
+			LogUtil.step("Intercept details: " + message.split("\\R", 2)[0]);
+		}
+	}
+
 	protected void takeScreenshot() {
 		try {
 			String base64Image = Screenshot.ClickScreenshot(driver);
@@ -820,7 +864,7 @@ public class BasePage {
 
 	public boolean isDisplayed(By locator) {
 		try {
-			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+			WebDriverWait wait = explicitWait();
 
 			return wait.until(driver -> {
 				try {
@@ -840,7 +884,7 @@ public class BasePage {
 
 	public boolean isTextPresent(By locator, String expectedText) {
 		try {
-			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+			WebDriverWait wait = explicitWait();
 
 			return wait.until(ExpectedConditions
 					.refreshed(ExpectedConditions.textToBePresentInElementLocated(locator, expectedText)));
@@ -866,8 +910,55 @@ public class BasePage {
 		}
 	}
 
+	protected void waitForPolicyGroupListToLoad() {
+		isElementDisplayedQuick(By.id("policy_group_selector_option_button_1"), waitTime());
+	}
+
+	protected void selectFromPolicyGroupSelector(WebElement dropdown, WebElement searchInput, String value) {
+		clickOnElement(dropdown);
+		waitForPolicyGroupListToLoad();
+		clearTextBox(searchInput);
+		enter(searchInput, value);
+
+		By policyGroupOption = By.xpath("//span[normalize-space()='" + value + "']");
+		if (!isElementDisplayedQuick(policyGroupOption, dropdownRetryTime())) {
+			LogUtil.step("Policy group '" + value + "' not listed yet. Reopening the selector to repeat the search.");
+			clickOnElement(dropdown);
+			clickOnElement(dropdown);
+		}
+		try {
+			waitScrollAndClick(policyGroupOption);
+		} catch (TimeoutException | NoSuchElementException e) {
+			throw new NoSuchElementException("Failed to select policy group: " + value, e);
+		}
+	}
+
+	protected boolean waitUntilEnabled(WebElement element) {
+		LogUtil.verify("Waiting for element to be enabled: ", element);
+		try {
+			explicitWait()
+					.ignoring(StaleElementReferenceException.class)
+					.until(d -> element.isDisplayed() && element.isEnabled());
+			return true;
+		} catch (TimeoutException timeout) {
+			LogUtil.error("Element did not become enabled within timeout");
+			takeScreenshot();
+			return false;
+		}
+	}
+
+	public boolean waitForRowDeactivated(String name) {
+		By deactivatedRow = By.xpath("//td[normalize-space()='" + name
+				+ "']/parent::tr//div[normalize-space()='Deactivated']");
+		boolean deactivated = isElementDisplayedQuick(deactivatedRow, waitTime());
+		if (!deactivated) {
+			takeScreenshot();
+		}
+		return deactivated;
+	}
+
 	public void waitScrollAndClick(By option) {
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+		WebDriverWait wait = explicitWait();
 		for (int attempt = 1; ; attempt++) {
 			try {
 				WebElement el = wait.until(ExpectedConditions.visibilityOfElementLocated(option));
@@ -880,6 +971,10 @@ public class BasePage {
 					throw stale;
 				}
 				LogUtil.step("Option went stale while selecting. Retry " + attempt + "/" + STALE_RETRY);
+			} catch (TimeoutException timeout) {
+				LogUtil.error("Dropdown option not shown within timeout: " + option);
+				takeScreenshot();
+				throw timeout;
 			}
 		}
 	}
@@ -911,7 +1006,7 @@ public class BasePage {
 	}
 
 	protected WebElement waitAndFindElement(By locator) {
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(ConfigManager.getTimeout()));
+		WebDriverWait wait = explicitWait();
 		return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
 	}
 

@@ -239,6 +239,7 @@ public class GlobalConstants {
 	public static final String DEACTIVATE_DATA3 = "datapolicydeact3";
 	public static final String DEACTIVATE_DATA3_DESCRIPTION = "datapolicydeact3";
 	public static final String DEACTIVATE_POLICYGROUP = "deactivepolicygroup";
+	public static final String GROUP_DEACTIVATED_AFTER_POLICIES = "deactivategroupwithpolicy";
 	public static final String OIDCNAME = "odic name";
 	public static final String DEACTIVATE_OIDCPOLICY2 = "deactivateoidcpolicy";
 	public static final String DEACTIVATE_APIKEY = "deactivateapikey";
