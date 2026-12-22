@@ -46,6 +46,22 @@ It automates flows such as partner/policy creation, edit, approve, publish, and 
   - `"headless":"yes"` → run in headless mode
   - `"headless":"no"` → run with browser UI
 
+#### Wait times
+All configurable wait times are set, in whole seconds, in `src/main/resources/config/Kernel.properties`.
+
+| Property | Default | Used for |
+|---|---|---|
+| `explicitWaitTimeout` | `30` | Normal wait for an element, list or page to load |
+| `shortWaitTimeout` | `30` | Quick check for something that should appear soon, such as a popup or the outcome of a click |
+| `absenceCheckTimeout` | `3` | Quick check for something that may legitimately not be there |
+| `elementLookupTimeout` | `30` | How long each element lookup retries before it counts as not found |
+| `dropdownRetryTimeout` | `30` | How long the policy group search waits before reopening the dropdown once |
+
+- For a slow or large environment, increase `explicitWaitTimeout` (for example, to `600`) and change it back afterwards.
+- Keep `absenceCheckTimeout` small. These checks can wait the full time when the element is not there, which makes the run longer.
+- All five properties are required. The run fails with an error naming the property if one is missing or is not a whole number.
+- In page classes, use the wait methods in `BasePage` (`waitTime()`, `shortWaitTime()`, `absenceCheckTime()`, `dropdownRetryTime()`, `explicitWait()`) instead of hard-coding a duration.
+
 ### TestNG
 - Run specific or all scenarios by updating `testng.xml`
 
